@@ -1,0 +1,246 @@
+<!-- templates/layout/admin_menu.html -->
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+    <body>
+        <!-- Fragmento reutilizable del sidebar del Admin -->
+        <nav th:fragment="adminSidebar(active)"
+             id="sidebar"
+             class="sidebar"
+             style="height:100vh;width:280px;position:fixed;top:0;left:0;background-color:#228B22;padding-top:20px;color:#fff;transition:all .3s;overflow-y:auto">
+
+            <style>
+                :root{ --verde:#228B22; --verde-osc:#1a7f24; }
+                .sidebar .nav-link{color:rgba(255,255,255,.9);padding:.55rem 1rem;border-radius:.5rem;margin:.125rem .75rem}
+                .sidebar .nav-link:hover{color:#fff;background-color:var(--verde-osc)}
+                .sidebar .nav-link.active{background-color:var(--verde-osc);color:#fff;border-left:4px solid #fff}
+                .sidebar .menu-heading{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;opacity:.85;padding:.5rem 1.25rem}
+                .sidebar .collapse .nav-link{padding-left:2.25rem}
+                @media (max-width: 991.98px){ .sidebar{left:-280px} .sidebar.show{left:0} }
+            </style>
+
+            <div class="sidebar-brand text-white mb-2" style="font-weight:bold;font-size:1.35rem;padding:10px 20px;text-align:center">
+                SCD-UTEQ<br><small style="opacity:.85;font-size:.82rem">Panel de Administrador</small>
+            </div>
+
+            <div class="px-3 mb-2">
+                <span class="badge rounded-pill" style="background-color:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25)">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Administración
+                </span>
+            </div>
+
+            <ul class="nav flex-column mb-4">
+                <!-- Inicio -->
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:classappend="${active}=='inicio' ? ' active' : ''"
+                       th:href="@{/admin}">
+                        <i class="fas fa-home me-2"></i> Inicio
+                    </a>
+                </li>
+
+                <div class="menu-heading mt-2">Procesos</div>
+
+                <!-- Convocatorias -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mConv" role="button" aria-controls="mConv"
+                       th:attr="aria-expanded=${active}=='admin-convocatorias' ? 'true' : 'false'">
+                        <span><i class="fa-solid fa-bullhorn me-2"></i> Convocatorias</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mConv" th:classappend="${active}=='admin-convocatorias' ? ' show' : ''">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link" th:href="@{/admin/convocatorias/gestionar}">Gestionar convocatorias</a></li>
+                            <li><a class="nav-link" th:href="@{/admin/convocatorias/aprobaciones}">Aprobación rectoral</a></li>
+                            <li><a class="nav-link" th:href="@{/rector/publicacion}">Publicación y cierre</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Postulaciones -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mPost" role="button" aria-expanded="false" aria-controls="mPost">
+                        <span><i class="fa-solid fa-file-signature me-2"></i> Postulaciones</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mPost">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link" href="#" aria-disabled="true">Validación de requisitos</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Hojas de vida</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Acciones afirmativas</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Tribunal -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mTrib" aria-expanded="false" aria-controls="mTrib">
+                        <span><i class="fa-solid fa-scale-balanced me-2"></i> Tribunal</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mTrib">
+                        <ul class="nav flex-column ms-2">
+                            <li>
+                                <a class="nav-link"
+                                   th:href="@{/admin/tribunal/conformacion}"
+                                   th:classappend="${active}=='admin-tribunal-conformacion' ? ' active' : ''">
+                                    Conformación
+                                </a>
+                            </li>
+                            <li>
+                                <a class="nav-link"
+                                   th:href="@{/admin/tribunal/lista}"
+                                   th:classappend="${active}=='admin-tribunal-list' ? ' active' : ''">
+                                    Miembros
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Evaluaciones -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mEval" aria-expanded="false" aria-controls="mEval">
+                        <span><i class="fa-solid fa-clipboard-check me-2"></i> Evaluaciones</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mEval">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link" href="#" aria-disabled="true">Programación</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Registro de puntajes</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Resultados</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Contratos -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mCont" aria-expanded="false" aria-controls="mCont">
+                        <span><i class="fa-solid fa-file-contract me-2"></i> Contratos</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mCont">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link" href="#" aria-disabled="true">Generación</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Firma/Estado</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Envío a Talento Humano</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <div class="menu-heading mt-2">Catálogos</div>
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mCat" aria-expanded="false" aria-controls="mCat">
+                        <span><i class="fa-solid fa-database me-2"></i> Catálogos</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mCat">
+                        <ul class="nav flex-column ms-2">
+                            <li>
+                                <a class="nav-link"
+                                   th:href="@{/admin/revistas}"
+                                   th:classappend="${active}=='revistas' ? ' active' : ''">
+                                    Revistas
+                                </a>
+                            </li>
+                            <li>
+                                <a class="nav-link"
+                                   th:href="@{/admin/tipos-accion-afirmativa}"
+                                   th:classappend="${active}=='tipos-accion-afirmativa' ? ' active' : ''">
+                                    Tipos de acción afirmativa
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <div class="menu-heading mt-2">Seguridad</div>
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mSeg" aria-expanded="false" aria-controls="mSeg">
+                        <span><i class="fa-solid fa-user-shield me-2"></i> Seguridad</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mSeg">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link" th:classappend="${active}=='usuarios' ? ' active' : ''" th:href="@{/admin/usuarios}">Usuarios</a></li>
+                            <li><a class="nav-link" th:classappend="${active}=='crear-usuario' ? ' active' : ''" th:href="@{/admin/usuarios/nuevo}">Crear usuario</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Roles del aplicativo</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Roles/Permisos de BD</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <div class="menu-heading mt-2">Inteligencia</div>
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mRep" role="button"
+                       th:attr="aria-expanded=${active}=='reportes-convocatorias' ? 'true' : 'false'">
+                        <span><i class="fa-solid fa-chart-pie me-2"></i> Reportes</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <!-- se abre automáticamente si active == 'reportes-convocatorias' -->
+                    <div class="collapse" id="mRep" th:classappend="${active}=='reportes-convocatorias' ? ' show' : ''">
+                        <ul class="nav flex-column ms-2">
+                            <li>
+                                <a class="nav-link"
+                                   th:href="@{/admin/reportes/convocatorias}"
+                                   th:classappend="${active}=='reportes-convocatorias' ? ' active' : ''">
+                                    Convocatorias
+                                </a>
+                            </li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Postulaciones</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Evaluaciones</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Contratos</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Auditoría -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mAud" aria-expanded="false" aria-controls="mAud">
+                        <span><i class="fa-solid fa-eye me-2"></i> Auditoría</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mAud">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link"
+                                   th:classappend="${active}=='auditoria-usuarios' ? ' active' : ''"
+                                   th:href="@{/admin/auditoria/usuarios}">Auditoría de usuarios
+                            </a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li class="nav-item mt-2">
+                    <a class="nav-link d-flex align-items-center justify-content-between"
+                       data-bs-toggle="collapse" href="#mCfg" aria-expanded="false" aria-controls="mCfg">
+                        <span><i class="fa-solid fa-gear me-2"></i> Configuración</span>
+                        <i class="fa-solid fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse" id="mCfg">
+                        <ul class="nav flex-column ms-2">
+                            <li><a class="nav-link" href="#" aria-disabled="true">Parámetros del sistema</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Respaldos</a></li>
+                            <li><a class="nav-link" href="#" aria-disabled="true">Integraciones</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <hr class="border-light opacity-50">
+
+                <!-- Logout -->
+                <li class="nav-item mb-3">
+                    <a class="nav-link" th:href="@{/logout}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </body>
+</html>

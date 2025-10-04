@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: base('rec-dashboard', 'Panel Rector Administrativo')}">
+
+<body>
+
+<section>
+    <h5 th:text="${titulo}">Procesar convocatoria</h5>
+
+    <form th:action="@{/rector/convocatorias/procesar}" method="post" class="card card-body">
+        <input type="hidden" name="id" th:value="${id}">
+        <input type="hidden" name="accion" th:value="${accion}">
+
+        <div class="mb-3">
+            <label class="form-label">Observación</label>
+            <textarea class="form-control" name="observacion" rows="3"></textarea>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Confirmar</button>
+        <a class="btn btn-secondary" href="/rector/convocatorias">Cancelar</a>
+    </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!-- templates/fragments/sidebar.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar">
+  <div class="brand text-center mb-3">SCD-UTEQ<br><small>Postulante</small></div>
+  <nav class="nav flex-column">
+    <a class="nav-link text-white" th:href="@{/postulante/hoja}"><i class="fa-solid fa-id-card me-2"></i>Hoja de vida</a>
+    <a class="nav-link text-white" th:href="@{/postulante/educacion}"><i class="fa-solid fa-graduation-cap me-2"></i>Formación</a>
+    <a class="nav-link text-white" th:href="@{/postulante/exp-profesional}"><i class="fa-solid fa-briefcase me-2"></i>Experiencia</a>
+    <a class="nav-link text-white" th:href="@{/postulante/certificados}"><i class="fa-solid fa-certificate me-2"></i>Certificados</a>
+    <a class="nav-link text-white" th:href="@{/postulante/reconocimientos}"><i class="fa-solid fa-award me-2"></i>Reconocimientos</a>
+    <a class="nav-link text-white" th:href="@{/postulante/publicaciones}"><i class="fa-solid fa-book-open me-2"></i>Publicaciones</a>
+    <a class="nav-link text-white active" th:href="@{/postulante/acciones-afirmativas}"><i class="fa-solid fa-user-shield me-2"></i>Condición especial</a>
+  </nav>
+</aside>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: base('rec-dashboard', 'Panel Rector Administrativo')}">
+<body>
+<section>
+    <h5>Historial de decisiones del rector</h5>
+
+    <table class="table table-sm">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Convocatoria</th>
+            <th>Estado</th>
+            <th>Observación</th>
+            <th>Fecha</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="ap, i : ${aprobaciones}">
+            <td th:text="${i.index+1}">1</td>
+            <td th:text="${ap.idSolicitud}">101</td>
+            <td th:text="${ap.estadoAprobacion}">APROBADA</td>
+            <td th:text="${ap.observacion}">Todo correcto</td>
+            <td th:text="${ap.fechaAprobacion}">2025-09-14</td>
+        </tr>
+        <tr th:if="${aprobaciones==null or #lists.isEmpty(aprobaciones)}">
+            <td colspan="5" class="text-center text-muted py-4">Sin decisiones registradas</td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

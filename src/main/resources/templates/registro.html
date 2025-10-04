@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Registro • Sistema de Contratación Docente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root{
+            --verde:#228B22; --verde-osc:#0b6416;
+            --card-bg: rgba(255,255,255,.94);
+            --card-bd: rgba(0,0,0,.08);
+            --shadow: 0 24px 60px rgba(0,0,0,.25);
+        }
+        *{ box-sizing:border-box; }
+        body{ margin:0; min-height:100vh; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+        .topbar{
+            background: var(--verde-osc);
+            color:#fff;
+            padding: 12px 18px;
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .brand{ line-height:1.1 }
+        .brand .title{ font-weight:800; letter-spacing:.2px; }
+        .brand small{ opacity:.95; font-weight:500; }
+
+        .stage{
+            position: relative;
+            min-height: calc(100vh - 60px);
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            display:flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .stage::before{
+            content:"";
+            position:absolute; inset:0;
+            background: linear-gradient(90deg, rgba(0,0,0,.22) 0%, rgba(0,0,0,.12) 40%, rgba(0,0,0,.06) 100%);
+            pointer-events:none;
+        }
+
+        .card-reg{
+            position: relative;
+            width: 100%; max-width: 520px;
+            background: var(--card-bg);
+            border:1px solid var(--card-bd);
+            border-radius: 22px;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            box-shadow: var(--shadow);
+            padding: 28px 24px;
+        }
+        .card-reg h5{ font-weight:800; margin-bottom:4px; }
+        label{ font-weight:600; font-size:.95rem; }
+        .btn-primary{ background:#228B22; border-color:#228B22; font-weight:700; }
+        .btn-primary:hover{ background:#1a7f24; border-color:#1a7f24; }
+        a.link{ color:#0b6416; text-decoration:none; }
+        a.link:hover{ text-decoration:underline; }
+        .small-muted{ color:#666; font-size:.9rem; }
+        .pos-relative{ position:relative; }
+
+        @media (max-width: 768px){ .card-reg{ max-width: 600px; } }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand">
+        <div class="title">Sistema de Contratación Docente</div>
+        <small>SCD-UTEQ</small>
+    </div>
+</div>
+
+<div class="stage" th:style="|background-image: url('@{/img/portada.jpg}');|">
+    <div class="card-reg">
+        <div class="text-center mb-3">
+            <img th:src="@{/img/logo.jpg}" alt="Logo UTEQ" width="86">
+        </div>
+        <h5 class="text-center">Registro de Postulante</h5>
+        <p class="text-center small-muted" style="margin-top:-2px;">
+            Ingresa tus datos para crear una cuenta como postulante.
+        </p>
+
+        <form id="regForm" novalidate>
+            <div class="mb-3">
+                <label for="nombres" class="form-label">Nombres</label>
+                <input id="nombres" name="nombres" type="text" class="form-control" placeholder="Tus nombres" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="apellidos" class="form-label">Apellidos</label>
+                <input id="apellidos" name="apellidos" type="text" class="form-control" placeholder="Tus apellidos" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Correo institucional</label>
+                <input id="email" name="email" type="email" class="form-control" placeholder="tu_correo@uteq.edu.ec" required maxlength="100">
+            </div>
+
+            <button id="btnReg" type="submit" class="btn btn-primary w-100 mt-2">
+                <span class="btn-text">Crear cuenta</span>
+                <span id="spinner" class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true" style="display:none;"></span>
+            </button>
+
+            <div id="msgOk"  class="alert alert-success mt-3 d-none" role="alert"></div>
+            <div id="msgErr" class="alert alert-danger  mt-3 d-none" role="alert"></div>
+        </form>
+
+        <hr class="my-3">
+        <div class="text-center">
+            <a th:href="@{/login}" class="link">¿Ya tienes cuenta? Inicia sesión</a>
+        </div>
+    </div>
+</div>
+
+...
+<script>
+    const API_BASE = "http://localhost:8080"; // o simplemente "" si backend ya está en el mismo dominio
+</script>
+
+<script>
+    const $ = (s)=>document.querySelector(s);
+    const form = $('#regForm');
+    const btn  = $('#btnReg');
+    const spin = $('#spinner');
+    const ok   = $('#msgOk');
+    const err  = $('#msgErr');
+
+    const show = (el,txt)=>{ el.textContent = txt; el.classList.remove('d-none'); }
+    const hide = (el)=> el.classList.add('d-none');
+    const setLoading = (on)=>{ btn.disabled=on; spin.style.display = on?'inline-block':'none'; }
+
+    form.addEventListener('submit', async (e)=>{
+        e.preventDefault(); hide(ok); hide(err);
+
+        const nombres = $('#nombres').value.trim();
+        const apellidos = $('#apellidos').value.trim();
+        const email = $('#email').value.trim();
+
+        if (!nombres || !apellidos || !email) { show(err,'Completa todos los campos.'); return; }
+        if (!/^[\w\s]+$/.test(nombres)) { show(err,'Nombres no válidos.'); return; }
+        if (!/^[\w\s]+$/.test(apellidos)) { show(err,'Apellidos no válidos.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show(err,'Correo no válido.'); return; }
+
+        setLoading(true);
+        try{
+            const res = await fetch(`${API_BASE}/registro/postulante`, {
+                method:'POST',
+                headers:{ 'Content-Type':'application/json' },
+                body: JSON.stringify({ nombres, apellidos, email })
+            });
+
+            if (!res.ok) {
+                const data = await res.json();
+                show(err, data?.message || 'Error al registrar.');
+                return;
+            }
+
+            show(ok, '✅ Cuenta creada. Revisa tu correo para acceder.');
+            setTimeout(()=>{ window.location.href = '/login'; }, 2500);
+        }catch(e){
+            show(err, 'Error de red o servidor.');
+        }finally{
+            setLoading(false);
+        }
+    });
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title>Convocatorias con Postulantes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --verde:#228B22; --verde-osc:#1a7f24; }
+        body { background:#f6f7f9 }
+        .sidebar {
+            height:100vh;width:280px;position:fixed;top:0;left:0;background:var(--verde);color:#fff;
+            padding-top:18px;overflow-y:auto
+        }
+        .sidebar .brand { font-weight:800;font-size:1.25rem;padding:0 20px 6px }
+        .sidebar .badge-role {
+            background-color:rgba(255,255,255,.15);
+            border:1px solid rgba(255,255,255,.25)
+        }
+        .sidebar .menu-heading {
+            font-size:.75rem;letter-spacing:.04em;
+            text-transform:uppercase;opacity:.9;padding:.5rem 1.25rem;margin-top:.35rem
+        }
+        .sidebar .nav-link {
+            color:rgba(255,255,255,.92);padding:.55rem 1rem;
+            border-radius:.5rem;margin:.125rem .75rem
+        }
+        .sidebar .nav-link:hover {
+            color:#fff;background-color:var(--verde-osc)
+        }
+        .sidebar .nav-link.active {
+            background-color:var(--verde-osc);color:#fff;border-left:4px solid #fff
+        }
+        .content { margin-left:280px;padding:24px;min-height:100vh }
+        .modal-xl { max-width: 95% !important; }
+        .postulante-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .tab-content { min-height: 300px; }
+        .table-sm td, .table-sm th { padding: 0.3rem; }
+    </style>
+</head>
+
+<body>
+<!-- Menú lateral del Rector Administrativo -->
+<aside class="sidebar">
+    <div class="brand d-flex justify-content-between align-items-center">
+        <span>SCD-UTEQ</span>
+        <span class="badge badge-role ms-auto">👨‍⚖️ RECTOR</span>
+    </div>
+
+    <div class="menu-heading">Rector Administrativo</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/rector">
+                <i class="fa-solid fa-building-columns me-2"></i> Inicio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/convocatorias">
+                <i class="fa-solid fa-file-circle-check me-2"></i> Convocatorias
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/rector/postulaciones">
+                <i class="fa-solid fa-users-viewfinder me-2"></i> Postulantes
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/historial">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-heading">Sesión</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar Sesión
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Contenido principal -->
+<main class="content">
+    <section>
+        <div th:if="${ok}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${ok}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <h5 class="mb-3"><i class="fa-solid fa-users-viewfinder me-2"></i>Convocatorias con Postulantes</h5>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-sm align-middle m-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Convocatoria</th>
+                        <th>Facultad</th>
+                        <th>Departamento</th>
+                        <th>Total Postulantes</th>
+                        <th>Aprobados</th>
+                        <th>Rechazados</th>
+                        <th>Pendientes</th>
+                        <th class="text-center">Ver Postulantes</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="conv, stat : ${convocatorias}">
+                        <td th:text="${stat.index + 1}">1</td>
+                        <td>
+                            <div class="fw-bold" th:text="${conv.titulo}">Título</div>
+                        </td>
+                        <td th:text="${conv.facultad}">Facultad</td>
+                        <td th:text="${conv.departamento}">Departamento</td>
+                        <td>
+                            <span class="badge bg-primary" th:text="${conv.total_postulantes}">0</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success" th:text="${conv.aprobados}">0</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-danger" th:text="${conv.rechazados}">0</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning" th:text="${conv.total_postulantes - conv.aprobados - conv.rechazados}">0</span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-primary"
+                                    onclick="cargarPostulantes(this)"
+                                    th:data-convocatoria-id="${conv.id_convocatoria}"
+                                    th:data-convocatoria-titulo="${conv.titulo}"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalPostulantes">
+                                <i class="fa fa-eye me-1"></i>Ver Postulantes
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${convocatorias==null or #lists.isEmpty(convocatorias)}">
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="fa-solid fa-inbox me-2"></i>No hay convocatorias con postulantes
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL 1: Lista de Postulantes de una Convocatoria -->
+    <div class="modal fade" id="modalPostulantes" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-users me-2"></i>
+                        Postulantes: <span id="tituloConvocatoria">Convocatoria</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="loadingPostulantes" class="text-center py-4" style="display: none;">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2">Cargando postulantes...</p>
+                    </div>
+
+                    <div id="contenidoPostulantes">
+                        <!-- Aquí se cargan los postulantes dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Detalle del Postulante -->
+    <div class="modal fade" id="modalDetallePostulante" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-user-circle me-2"></i>
+                        Perfil: <span id="nombrePostulante">Postulante</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="loadingDetalle" class="text-center py-4" style="display: none;">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2">Cargando información del postulante...</p>
+                    </div>
+
+                    <div id="contenidoDetalle">
+                        <!-- Aquí se carga el detalle del postulante -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-warning" onclick="marcarEnRevision()">
+                        <i class="fa-solid fa-clock me-1"></i>En Revisión
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="mostrarModalRechazo()">
+                        <i class="fa-solid fa-times me-1"></i>Rechazar
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="aprobarPostulante()">
+                        <i class="fa-solid fa-check me-1"></i>Aprobar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Confirmar Rechazo -->
+    <div class="modal fade" id="modalRechazo" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Rechazar Postulante</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Postulante:</strong> <span id="nombrePostulanteRechazo">-</span></p>
+                    <div class="mb-3">
+                        <label for="motivoRechazo" class="form-label">Motivo del rechazo:</label>
+                        <textarea class="form-control" id="motivoRechazo" rows="4"
+                                  placeholder="Especifique las razones por las que rechaza a este postulante..." required></textarea>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fa-solid fa-exclamation-triangle me-2"></i>
+                        Esta acción no se puede deshacer.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmarRechazo()">
+                        <i class="fa-solid fa-times me-1"></i>Rechazar Definitivamente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Scripts de Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript completo -->
+<script>
+    let postulacionActual = null;
+
+    // FUNCIÓN PRINCIPAL: Cargar postulantes de una convocatoria
+    async function cargarPostulantes(button) {
+        const convocatoriaId = button.getAttribute('data-convocatoria-id');
+        const convocatoriaTitulo = button.getAttribute('data-convocatoria-titulo');
+
+        // Actualizar título del modal
+        document.getElementById('tituloConvocatoria').textContent = convocatoriaTitulo;
+
+        // Mostrar loading
+        document.getElementById('loadingPostulantes').style.display = 'block';
+        document.getElementById('contenidoPostulantes').innerHTML = '';
+
+        try {
+            const response = await fetch(`/rector/convocatorias/${convocatoriaId}/postulantes/ajax`);
+            const postulantes = await response.json();
+
+            // Ocultar loading
+            document.getElementById('loadingPostulantes').style.display = 'none';
+
+            // Generar HTML para mostrar postulantes
+            let html = '';
+
+            if (postulantes && postulantes.length > 0) {
+                html = `
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre Completo</th>
+                                <th>Cédula</th>
+                                <th>Email</th>
+                                <th>Fecha Postulación</th>
+                                <th>Estado</th>
+                                <th>Puntaje</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                postulantes.forEach((p, index) => {
+                    const estadoBadge = getEstadoBadge(p.estado);
+                    html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${p.nombres || ''} ${p.apellidos || ''}</strong></td>
+                        <td>${p.cedula || '-'}</td>
+                        <td>${p.correo || '-'}</td>
+                        <td>${p.fecha_postulacion || '-'}</td>
+                        <td>${estadoBadge}</td>
+                        <td><span class="badge bg-primary">${p.puntaje_total || '0.00'}</span></td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-info"
+                                    onclick="cargarDetallePostulante(${p.id_postulacion}, '${(p.nombres || '') + ' ' + (p.apellidos || '')}')"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalDetallePostulante">
+                                <i class="fa fa-eye me-1"></i>Ver Detalle
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table></div>';
+            } else {
+                html = '<div class="alert alert-info text-center"><i class="fa fa-info-circle me-2"></i>No hay postulantes para esta convocatoria</div>';
+            }
+
+            document.getElementById('contenidoPostulantes').innerHTML = html;
+
+        } catch (error) {
+            console.error('Error al cargar postulantes:', error);
+            document.getElementById('loadingPostulantes').style.display = 'none';
+            document.getElementById('contenidoPostulantes').innerHTML =
+                '<div class="alert alert-danger"><i class="fa fa-exclamation-triangle me-2"></i>Error al cargar los postulantes</div>';
+        }
+    }
+
+    // FUNCIÓN: Cargar detalle completo del postulante
+    async function cargarDetallePostulante(idPostulacion, nombreCompleto) {
+        postulacionActual = idPostulacion;
+        document.getElementById('nombrePostulante').textContent = nombreCompleto;
+        document.getElementById('nombrePostulanteRechazo').textContent = nombreCompleto;
+
+        // Mostrar loading
+        document.getElementById('loadingDetalle').style.display = 'block';
+        document.getElementById('contenidoDetalle').innerHTML = '';
+
+        try {
+            const response = await fetch(`/rector/postulantes/detalle/${idPostulacion}/ajax`);
+            const detalle = await response.json();
+
+            // Ocultar loading
+            document.getElementById('loadingDetalle').style.display = 'none';
+
+            // Generar HTML del detalle completo
+            let html = `
+            <div class="row">
+                <!-- Información Personal -->
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fa-solid fa-user me-2"></i>Información Personal</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <tr><td><strong>Nombres:</strong></td><td>${detalle.nombres || '-'}</td></tr>
+                                    <tr><td><strong>Apellidos:</strong></td><td>${detalle.apellidos || '-'}</td></tr>
+                                    <tr><td><strong>Cédula:</strong></td><td>${detalle.cedula || '-'}</td></tr>
+                                    <tr><td><strong>Email:</strong></td><td>${detalle.correo || '-'}</td></tr>
+                                    <tr><td><strong>Teléfono:</strong></td><td>${detalle.telefono || '-'}</td></tr>
+                                    <tr><td><strong>Dirección:</strong></td><td>${detalle.direccion || '-'}</td></tr>
+                                    <tr><td><strong>Fecha Nac.:</strong></td><td>${detalle.fecha_nacimiento || '-'}</td></tr>
+                                    <tr><td><strong>Género:</strong></td><td>${detalle.genero || '-'}</td></tr>
+                                    <tr><td><strong>Estado Civil:</strong></td><td>${detalle.estado_civil || '-'}</td></tr>
+                                    <tr><td><strong>Nacionalidad:</strong></td><td>${detalle.nacionalidad || '-'}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de Postulación -->
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0"><i class="fa-solid fa-briefcase me-2"></i>Información de Postulación</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <tr><td><strong>Convocatoria:</strong></td><td>${detalle.titulo || '-'}</td></tr>
+                                    <tr><td><strong>Fecha:</strong></td><td>${detalle.fecha_postulacion || '-'}</td></tr>
+                                    <tr><td><strong>Estado:</strong></td><td>
+                                        <span class="badge ${detalle.estado === 'APROBADA' ? 'bg-success' :
+                detalle.estado === 'RECHAZADA' ? 'bg-danger' :
+                    detalle.estado === 'EN_REVISION' ? 'bg-warning' : 'bg-info'}">${detalle.estado}</span>
+                                    </td></tr>
+                                    <tr><td><strong>Puntaje:</strong></td><td>${detalle.puntaje_total || '0.00'}</td></tr>
+                                    <tr><td><strong>Registro:</strong></td><td>${detalle.numero_registro || '-'}</td></tr>
+                                    <tr><td><strong>Completitud:</strong></td><td>${detalle.completitud_porcentaje || '0'}%</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestañas para información adicional -->
+            <ul class="nav nav-tabs" id="detalleTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="formacion-tab" data-bs-toggle="tab" data-bs-target="#formacion" type="button">
+                        <i class="fa fa-graduation-cap me-1"></i>Formación
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="experiencia-tab" data-bs-toggle="tab" data-bs-target="#experiencia" type="button">
+                        <i class="fa fa-briefcase me-1"></i>Experiencia
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="publicaciones-tab" data-bs-toggle="tab" data-bs-target="#publicaciones" type="button">
+                        <i class="fa fa-book me-1"></i>Publicaciones
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reconocimientos-tab" data-bs-toggle="tab" data-bs-target="#reconocimientos" type="button">
+                        <i class="fa fa-trophy me-1"></i>Reconocimientos
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="certificados-tab" data-bs-toggle="tab" data-bs-target="#certificados" type="button">
+                        <i class="fa fa-certificate me-1"></i>Certificados
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-3" id="detalleTabContent">
+                <!-- Formación Académica -->
+                <div class="tab-pane fade show active" id="formacion" role="tabpanel">
+                    ${generarTablaFormacion(detalle.formacion_academica || [])}
+                </div>
+
+                <!-- Experiencia Laboral -->
+                <div class="tab-pane fade" id="experiencia" role="tabpanel">
+                    ${generarTablaExperiencia(detalle.experiencia_laboral || [])}
+                </div>
+
+                <!-- Publicaciones -->
+                <div class="tab-pane fade" id="publicaciones" role="tabpanel">
+                    ${generarTablaPublicaciones(detalle.publicaciones || [])}
+                </div>
+
+                <!-- Reconocimientos -->
+                <div class="tab-pane fade" id="reconocimientos" role="tabpanel">
+                    ${generarTablaReconocimientos(detalle.reconocimientos || [])}
+                </div>
+
+                <!-- Certificados -->
+                <div class="tab-pane fade" id="certificados" role="tabpanel">
+                    ${generarTablaCertificados(detalle.certificados || [])}
+                </div>
+            </div>
+        `;
+
+            document.getElementById('contenidoDetalle').innerHTML = html;
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('loadingDetalle').style.display = 'none';
+            document.getElementById('contenidoDetalle').innerHTML =
+                '<div class="alert alert-danger">Error al cargar la información del postulante</div>';
+        }
+    }
+
+    // FUNCIÓN AUXILIAR: Generar badge de estado
+    function getEstadoBadge(estado) {
+        switch(estado) {
+            case 'APROBADA':
+                return '<span class="badge bg-success">Aprobada</span>';
+            case 'RECHAZADA':
+                return '<span class="badge bg-danger">Rechazada</span>';
+            case 'EN_REVISION':
+                return '<span class="badge bg-warning">En Revisión</span>';
+            case 'REGISTRADA':
+            case 'ENVIADA':
+                return '<span class="badge bg-info">Registrada</span>';
+            default:
+                return '<span class="badge bg-secondary">Pendiente</span>';
+        }
+    }
+
+    // FUNCIONES AUXILIARES: Generar tablas de información detallada
+    function generarTablaFormacion(formacion) {
+        if (!formacion || formacion.length === 0) {
+            return '<div class="alert alert-info">No hay información de formación académica registrada</div>';
+        }
+
+        let html = `
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nivel</th>
+                        <th>Área</th>
+                        <th>Institución</th>
+                        <th>País</th>
+                        <th>Período</th>
+                        <th>Documento</th>
+                        <th>Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        formacion.forEach(f => {
+            const documentoHtml = f.documento_titulo ?
+                `<a href="/documentos/formacion/${f.documento_titulo}" target="_blank" class="btn btn-sm btn-outline-primary">
+                <i class="fa fa-file-pdf me-1"></i>Ver Título
+            </a>` :
+                '<span class="text-muted">Sin documento</span>';
+
+            html += `
+            <tr>
+                <td>${f.nivel_academico || '-'}</td>
+                <td>${f.area || '-'}</td>
+                <td>${f.institucion || '-'}</td>
+                <td>${f.pais || '-'}</td>
+                <td>${f.fecha_inicio || '-'} - ${f.fecha_fin || 'Actual'}</td>
+                <td>${documentoHtml}</td>
+                <td>${f.puntaje_obtenido || '0.00'}</td>
+            </tr>`;
+        });
+
+        html += '</tbody></table></div>';
+        return html;
+    }
+
+    function generarTablaExperiencia(experiencia) {
+        if (!experiencia || experiencia.length === 0) {
+            return '<div class="alert alert-info">No hay información de experiencia laboral registrada</div>';
+        }
+
+        let html = `
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Cargo</th>
+                        <th>Institución</th>
+                        <th>Tipo</th>
+                        <th>Período</th>
+                        <th>Estado</th>
+                        <th>Documento</th>
+                        <th>Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        experiencia.forEach(e => {
+            const documentoHtml = e.documento_respaldo ?
+                `<a href="/documentos/experiencia/${e.documento_respaldo}" target="_blank" class="btn btn-sm btn-outline-success">
+                <i class="fa fa-file-pdf me-1"></i>Ver Certificado
+            </a>` :
+                '<span class="text-muted">Sin documento</span>';
+
+            html += `
+            <tr>
+                <td>${e.cargo || '-'}</td>
+                <td>${e.institucion || '-'}</td>
+                <td><span class="badge bg-secondary">${e.tipo_experiencia || '-'}</span></td>
+                <td>${e.fecha_inicio || '-'} - ${e.actualmente_trabajando ? 'Actual' : (e.fecha_fin || '-')}</td>
+                <td>${e.actualmente_trabajando ? '<span class="badge bg-success">Actual</span>' : '<span class="badge bg-info">Finalizado</span>'}</td>
+                <td>${documentoHtml}</td>
+                <td>${e.puntaje_obtenido || '0.00'}</td>
+            </tr>`;
+        });
+
+        html += '</tbody></table></div>';
+        return html;
+    }
+
+    function generarTablaPublicaciones(publicaciones) {
+        if (!publicaciones || publicaciones.length === 0) {
+            return '<div class="alert alert-info">No hay publicaciones registradas</div>';
+        }
+
+        let html = `
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Título</th>
+                        <th>Tipo</th>
+                        <th>Editorial</th>
+                        <th>Fecha</th>
+                        <th>Autor Principal</th>
+                        <th>Documento</th>
+                        <th>Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        publicaciones.forEach(p => {
+            const documentoHtml = p.url ?
+                `<a href="${p.url}" target="_blank" class="btn btn-sm btn-outline-info">
+                <i class="fa fa-external-link me-1"></i>Ver Publicación
+            </a>` :
+                '<span class="text-muted">Sin enlace</span>';
+
+            html += `
+            <tr>
+                <td>${p.titulo || '-'}</td>
+                <td><span class="badge bg-primary">${p.tipo_publicacion || '-'}</span></td>
+                <td>${p.editorial || '-'}</td>
+                <td>${p.fecha_publicacion || '-'}</td>
+                <td>${p.autor_principal ? '<i class="fa fa-check text-success"></i>' : '<i class="fa fa-times text-muted"></i>'}</td>
+                <td>${documentoHtml}</td>
+                <td>${p.puntaje_obtenido || '0.00'}</td>
+            </tr>`;
+        });
+
+        html += '</tbody></table></div>';
+        return html;
+    }
+
+    function generarTablaReconocimientos(reconocimientos) {
+        if (!reconocimientos || reconocimientos.length === 0) {
+            return '<div class="alert alert-info">No hay reconocimientos registrados</div>';
+        }
+
+        let html = `
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Ámbito</th>
+                        <th>Fecha</th>
+                        <th>Documento</th>
+                        <th>Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        reconocimientos.forEach(r => {
+            const documentoHtml = r.documento_path ?
+                `<a href="/documentos/reconocimientos/${r.documento_path}" target="_blank" class="btn btn-sm btn-outline-warning">
+                <i class="fa fa-file-pdf me-1"></i>Ver Documento
+            </a>` :
+                '<span class="text-muted">Sin documento</span>';
+
+            html += `
+            <tr>
+                <td>${r.nombre || '-'}</td>
+                <td><span class="badge bg-warning">${r.tipo || '-'}</span></td>
+                <td><span class="badge bg-info">${r.ambito || '-'}</span></td>
+                <td>${r.fecha_obtencion || '-'}</td>
+                <td>${documentoHtml}</td>
+                <td>${r.puntaje_obtenido || '0.00'}</td>
+            </tr>`;
+        });
+
+        html += '</tbody></table></div>';
+        return html;
+    }
+
+    function generarTablaCertificados(certificados) {
+        if (!certificados || certificados.length === 0) {
+            return '<div class="alert alert-info">No hay certificados registrados</div>';
+        }
+
+        let html = `
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Título</th>
+                        <th>Tipo</th>
+                        <th>Área</th>
+                        <th>Duración</th>
+                        <th>Modalidad</th>
+                        <th>Período</th>
+                        <th>Documento</th>
+                        <th>Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        certificados.forEach(c => {
+            const documentoHtml = c.documento_path ?
+                `<a href="/documentos/certificados/${c.documento_path}" target="_blank" class="btn btn-sm btn-outline-success">
+                <i class="fa fa-certificate me-1"></i>Ver Certificado
+            </a>` :
+                '<span class="text-muted">Sin documento</span>';
+
+            html += `
+            <tr>
+                <td>${c.titulo || '-'}</td>
+                <td><span class="badge bg-success">${c.tipo_certificado || '-'}</span></td>
+                <td>${c.area || '-'}</td>
+                <td>${c.duracion_horas ? c.duracion_horas + ' hrs' : '-'}</td>
+                <td><span class="badge bg-secondary">${c.modalidad || '-'}</span></td>
+                <td>${c.fecha_inicio || '-'} - ${c.fecha_fin || '-'}</td>
+                <td>${documentoHtml}</td>
+                <td>${c.puntaje_obtenido || '0.00'}</td>
+            </tr>`;
+        });
+
+        html += '</tbody></table></div>';
+        return html;
+    }
+
+    // FUNCIONES DE ACCIONES: Aprobar, Rechazar, Marcar en Revisión
+    async function aprobarPostulante() {
+        if (!postulacionActual) return;
+
+        try {
+            const response = await fetch(`/rector/postulantes/${postulacionActual}/aprobar`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (response.ok) {
+                alert('Postulante aprobado exitosamente');
+                location.reload(); // Recargar para actualizar los datos
+            } else {
+                alert('Error al aprobar postulante');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al aprobar postulante');
+        }
+    }
+
+    async function marcarEnRevision() {
+        if (!postulacionActual) return;
+
+        try {
+            const response = await fetch(`/rector/postulantes/${postulacionActual}/revision`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (response.ok) {
+                alert('Postulante marcado como en revisión');
+                location.reload();
+            } else {
+                alert('Error al marcar como en revisión');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al marcar como en revisión');
+        }
+    }
+
+    function mostrarModalRechazo() {
+        // Cerrar modal de detalle y abrir modal de rechazo
+        const modalDetalle = bootstrap.Modal.getInstance(document.getElementById('modalDetallePostulante'));
+        modalDetalle.hide();
+
+        const modalRechazo = new bootstrap.Modal(document.getElementById('modalRechazo'));
+        modalRechazo.show();
+    }
+
+    async function confirmarRechazo() {
+        if (!postulacionActual) return;
+
+        const motivo = document.getElementById('motivoRechazo').value.trim();
+        if (!motivo) {
+            alert('Debe especificar un motivo para el rechazo');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/rector/postulantes/${postulacionActual}/rechazar`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ motivo: motivo })
+            });
+
+            if (response.ok) {
+                alert('Postulante rechazado exitosamente');
+                location.reload();
+            } else {
+                alert('Error al rechazar postulante');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al rechazar postulante');
+        }
+    }
+</script>
+
+</body>
+</html>

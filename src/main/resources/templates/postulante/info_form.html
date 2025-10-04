@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Información del postulante</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body{background:#f8f9fa}
+        .sidebar{height:100vh;width:250px;position:fixed;top:0;left:0;background:#228B22;color:#fff;padding-top:20px}
+        .sidebar .brand{font-weight:700;font-size:1.35rem;text-align:center}
+        .sidebar .nav-link{color:rgba(255,255,255,.95);padding:10px 18px}
+        .sidebar .nav-link:hover,.sidebar .nav-link.active{background:#1a7f24;color:#fff}
+        .content{margin-left:250px;padding:24px}
+        .card-uteq{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand mb-3">
+        SCD-UTEQ<br><small>Postulante</small>
+    </div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/postulante"><i class="fa-solid fa-house me-2"></i>Inicio</a>
+        <a class="nav-link" href="/postulante/hoja"><i class="fa-solid fa-id-card me-2"></i>Hoja de vida</a>
+        <a class="nav-link active" href="/postulante/info"><i class="fa-solid fa-circle-info me-2"></i>Información</a>
+        <a class="nav-link" href="/postulante/educacion"><i class="fa-solid fa-graduation-cap me-2"></i>Formación</a>
+        <a class="nav-link" href="/postulante/postulaciones"><i class="fa-solid fa-clipboard-check me-2"></i>Mis postulaciones</a>
+        <a class="nav-link text-danger mt-2" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión</a>
+    </nav>
+</aside>
+
+<main class="content">
+    <h2 class="text-success mb-2">Información</h2>
+    <div class="text-muted mb-3"><span sec:authentication="name"></span></div>
+
+    <div th:if="${param.ok}" class="alert alert-success">Guardado correctamente.</div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}">Error</div>
+
+    <form class="card card-uteq p-3" method="post" th:action="@{/postulante/info}">
+        <div class="card-body">
+            <h5 class="mb-3">Datos personales</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Cédula</label>
+                    <input name="cedula" class="form-control" th:value="${info.cedula}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nombre</label>
+                    <input name="nombre" class="form-control" th:value="${info.nombre}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Apellido</label>
+                    <input name="apellido" class="form-control" th:value="${info.apellido}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Teléfono</label>
+                    <input name="telefono" class="form-control" th:value="${info.telefono}">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Dirección</label>
+                    <input name="direccion" class="form-control" th:value="${info.direccion}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Fecha nacimiento</label>
+                    <input type="date" name="fechaNacimiento" class="form-control"
+                           th:value="${info.fechaNacimiento} != null ? ${#temporals.format(info.fechaNacimiento,'yyyy-MM-dd')} : ''">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Género</label>
+                    <input name="genero" class="form-control" th:value="${info.genero}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Estado civil</label>
+                    <input name="estadoCivil" class="form-control" th:value="${info.estadoCivil}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Nacionalidad</label>
+                    <input name="nacionalidad" class="form-control" th:value="${info.nacionalidad}">
+                </div>
+            </div>
+
+            <hr class="my-4"/>
+
+            <h5 class="mb-3">Postulante</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Número de registro</label>
+                    <input name="numeroRegistro" class="form-control" th:value="${info.numeroRegistro}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Estado</label>
+                    <input class="form-control" th:value="${info.estado}" disabled>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Completitud</label>
+                    <div class="input-group">
+                        <input class="form-control" th:value="${info.completitud} ?: 0" disabled>
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>Guardar
+                </button>
+                <a th:href="@{/postulante/hoja}" class="btn btn-outline-secondary">Volver</a>
+            </div>
+        </div>
+    </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

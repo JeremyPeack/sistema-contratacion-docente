@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Residencia y contactos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body{background:#f8f9fa}
+        .sidebar{height:100vh;width:250px;position:fixed;top:0;left:0;background:#228B22;color:#fff;padding-top:20px}
+        .sidebar .brand{font-weight:700;font-size:1.35rem;text-align:center}
+        .sidebar .brand small{font-weight:500;opacity:.95}
+        .sidebar .nav-link{color:rgba(255,255,255,.95);padding:10px 18px}
+        .sidebar .nav-link:hover,.sidebar .nav-link.active{background:#1a7f24;color:#fff}
+        .content{margin-left:250px;padding:24px}
+        .card-uteq{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand mb-3">SCD-UTEQ<br><small>Postulante</small></div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/postulante"><i class="fa-solid fa-house me-2"></i>Inicio</a>
+        <a class="nav-link" href="/postulante/hoja"><i class="fa-solid fa-id-card me-2"></i>Hoja de vida</a>
+        <a class="nav-link" href="/postulante/convocatorias"><i class="fa-solid fa-bullhorn me-2"></i>Convocatorias</a>
+        <a class="nav-link" href="/postulante/postulaciones"><i class="fa-solid fa-clipboard-check me-2"></i>Mis postulaciones</a>
+        <a class="nav-link text-danger mt-2" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión</a>
+    </nav>
+</aside>
+
+<main class="content">
+    <h2 class="text-success">Residencia y contactos</h2>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+
+    <form th:action="@{/postulante/residencia}" th:object="${persona}" method="post" class="card card-uteq p-3">
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- Identificación -->
+        <fieldset class="mb-3">
+            <legend class="fs-6">Identificación</legend>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Cédula</label>
+                    <input class="form-control" type="text" th:field="*{cedula}" readonly>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" type="text" th:field="*{nombre}" readonly>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Apellido</label>
+                    <input class="form-control" type="text" th:field="*{apellido}" readonly>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Contacto -->
+        <fieldset class="mb-3">
+            <legend class="fs-6">Contacto y residencia</legend>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Dirección</label>
+                    <input class="form-control" type="text" th:field="*{direccion}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Teléfono</label>
+                    <input class="form-control" type="text" th:field="*{telefono}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha de nacimiento</label>
+                    <input class="form-control" type="date" th:field="*{fechaNacimiento}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Género</label>
+                    <select class="form-select" th:field="*{genero}">
+                        <option value="">Seleccione</option>
+                        <option value="MASCULINO">Masculino</option>
+                        <option value="FEMENINO">Femenino</option>
+                        <option value="OTRO">Otro</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Estado civil</label>
+                    <select class="form-select" th:field="*{estadoCivil}">
+                        <option value="">Seleccione</option>
+                        <option value="SOLTERO">Soltero</option>
+                        <option value="CASADO">Casado</option>
+                        <option value="DIVORCIADO">Divorciado</option>
+                        <option value="UNION_LIBRE">Unión libre</option>
+                        <option value="VIUDO">Viudo</option>
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Ubicación -->
+        <fieldset class="mb-3">
+            <legend class="fs-6">Ubicación</legend>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Provincia</label>
+                    <select id="provincia" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Cantón</label>
+                    <select id="canton" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Parroquia</label>
+                    <select id="parroquia" name="idParroquia" class="form-select"></select>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Guardar</button>
+
+            <a th:href="@{/postulante/hoja}" class="btn btn-secondary">Volver</a>
+
+
+        </div>
+    </form>
+</main>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const selProvincia = /*[[${selProvincia}]]*/ null;
+    const selCanton    = /*[[${selCanton}]]*/ null;
+    const selParroquia = /*[[${selParroquia}]]*/ null;
+
+    const $prov = document.getElementById('provincia');
+    const $cant = document.getElementById('canton');
+    const $parr = document.getElementById('parroquia');
+
+    async function j(u){ const r = await fetch(u,{credentials:'same-origin'}); return r.json(); }
+    function fill(sel, items, selected){
+        sel.innerHTML = '<option value="">Seleccione</option>';
+        items.forEach(it=>{
+            const o = document.createElement('option');
+            o.value = it.id; o.textContent = it.nombre;
+            if(selected && String(it.id) === String(selected)) o.selected = true;
+            sel.appendChild(o);
+        });
+    }
+    async function loadProvincias(){
+        const data = await j('/postulante/geo/provincias');
+        fill($prov, data, selProvincia);
+        if($prov.value) await loadCantones($prov.value, selCanton);
+    }
+    async function loadCantones(idProv, selected){
+        if(!idProv){ fill($cant, [], null); fill($parr, [], null); return; }
+        const data = await j('/postulante/geo/cantones?provincia='+idProv);
+        fill($cant, data, selected);
+        if($cant.value) await loadParroquias($cant.value, selParroquia);
+    }
+    async function loadParroquias(idCanton, selected){
+        if(!idCanton){ fill($parr, [], null); return; }
+        const data = await j('/postulante/geo/parroquias?canton='+idCanton);
+        fill($parr, data, selected);
+    }
+    $prov.addEventListener('change', ()=> loadCantones($prov.value, null));
+    $cant.addEventListener('change', ()=> loadParroquias($cant.value, null));
+    loadProvincias();
+    /*]]>*/
+</script>
+</body>
+</html>

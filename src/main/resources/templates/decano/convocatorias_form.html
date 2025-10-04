@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: base('dec-conv', ${#strings.defaultString(titulo, 'Nueva solicitud')})}">
+
+<section>
+    <form th:action="@{/decano/convocatorias/guardar}" th:object="${sc}" method="post" class="needs-validation" novalidate>
+
+        <!-- Acciones -->
+        <div class="d-flex gap-2 mb-3">
+            <button type="submit" name="accion" value="BORRADOR" class="btn btn-outline-secondary">
+                <i class="fa-regular fa-floppy-disk me-1"></i> Guardar borrador
+            </button>
+            <button type="submit" name="accion" value="ENVIAR" class="btn btn-primary">
+                <i class="fa-solid fa-paper-plane me-1"></i> Enviar
+            </button>
+            <a th:href="@{/decano/convocatorias}" class="btn btn-light">Cancelar</a>
+        </div>
+
+        <!-- ID oculto -->
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Facultad</label>
+                        <input type="text" class="form-control" th:field="*{facultad}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Departamento</label>
+                        <input type="text" class="form-control" th:field="*{departamento}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Carrera</label>
+                        <input type="text" class="form-control" th:field="*{carrera}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Perfil requerido</label>
+                        <input type="text" class="form-control" th:field="*{perfilRequerido}">
+                    </div>
+
+                    <!-- NUEVOS CAMPOS: Campo Amplio, Específico y Detallado -->
+                    <div class="col-md-4">
+                        <label class="form-label">Campo amplio</label>
+                        <input type="text" class="form-control" th:field="*{campoAmplio}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Campo específico</label>
+                        <input type="text" class="form-control" th:field="*{campoEspecifico}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Campo detallado</label>
+                        <input type="text" class="form-control" th:field="*{campoDetallado}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Número de vacantes</label>
+                        <input type="number" min="1" class="form-control" th:field="*{numeroVacantes}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Tipo dedicación</label>
+                        <select class="form-select" th:field="*{tipoDedicacion}">
+                            <option value="" hidden>-- seleccionar --</option>
+                            <option th:each="t : ${tiposDedicacion}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Remuneración propuesta</label>
+                        <input type="number" step="0.01" class="form-control" th:field="*{remuneracionPropuesta}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Inicio propuesto</label>
+                        <input type="date" class="form-control" th:field="*{fechaInicioPropuesta}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Duración (meses)</label>
+                        <input type="number" min="1" class="form-control" th:field="*{duracionMeses}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha solicitud</label>
+                        <input type="date" class="form-control" th:field="*{fechaSolicitud}">
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Justificación</label>
+                        <textarea rows="3" class="form-control" th:field="*{justificacion}"></textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Descripción</label>
+                        <textarea rows="2" class="form-control" th:field="*{descripcion}"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Documentos adjuntos (URLs o texto)</label>
+                        <textarea rows="2" class="form-control" th:field="*{documentosAdjuntos}"></textarea>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">N° vacante (opcional)</label>
+                        <input type="number" class="form-control" th:field="*{numeroVacante}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        <input type="text" class="form-control" th:value="${sc.estado} ?: 'Se asigna al guardar'" readonly>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+</html>

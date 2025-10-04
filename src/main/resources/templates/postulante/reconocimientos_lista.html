@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8" />
+    <title>Reconocimientos - Hoja de vida</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body{background:#f8f9fa}
+        .sidebar{height:100vh;width:250px;position:fixed;top:0;left:0;background:#228B22;color:#fff;padding-top:20px}
+        .content{margin-left:250px;padding:24px}
+        .card-uteq{border:0;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+        .nav-link.active{background:#1a7f24}
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="text-center mb-3 fw-bold">SCD-UTEQ<br><small>Postulante</small></div>
+    <nav class="nav flex-column">
+        <a class="nav-link text-white" th:href="@{/postulante/hoja}"><i class="fa-solid fa-id-card me-2"></i>Hoja de vida</a>
+        <a class="nav-link text-white active" th:href="@{/postulante/reconocimientos}"><i class="fa-solid fa-award me-2"></i>Reconocimientos</a>
+        <a class="nav-link text-white" th:href="@{/postulante/publicaciones}"><i class="fa-solid fa-book-open me-2"></i>Publicaciones</a>
+    </nav>
+</aside>
+
+<main class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="m-0">Reconocimientos</h3>
+            <div class="text-muted small">Gestiona tus reconocimientos y documentos de respaldo</div>
+        </div>
+        <div>
+            <button class="btn btn-success" data-bs-toggle="collapse" data-bs-target="#formNuevo">
+                <i class="fa-solid fa-plus me-1"></i> Añadir reconocimiento
+            </button>
+        </div>
+    </div>
+
+    <div id="formNuevo" class="collapse mb-4">
+        <div class="card card-uteq">
+            <div class="card-body">
+                <form th:action="@{/postulante/reconocimientos/guardar}" method="post" enctype="multipart/form-data">
+                    <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input th:if="${_csrf == null}" type="hidden" name="_csrf" value=""/>
+
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input name="nombre" class="form-control" placeholder="Nombre (obligatorio)" required/>
+                        </div>
+                        <div class="col-md-3">
+                            <input name="tipo" class="form-control" placeholder="Tipo"/>
+                        </div>
+                        <div class="col-md-2">
+                            <input name="ambito" class="form-control" placeholder="Ámbito (p. ej. LOCAL, NACIONAL)"/>
+                        </div>
+                        <div class="col-md-2">
+                            <input name="fechaObtencion" type="date" class="form-control"/>
+                            <div class="form-text small">Fecha de obtención — usa el selector (formato ISO: <code>YYYY-MM-DD</code>).</div>
+                        </div>
+                        <div class="col-9 mt-2">
+                            <input name="documento" type="file" accept="application/pdf" class="form-control"/>
+                            <div class="small text-muted mt-1">PDF máximo 5MB.</div>
+                        </div>
+                        <div class="col-3 mt-2 d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2" type="submit">Guardar</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#formNuevo">Cerrar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista -->
+    <div class="card card-uteq">
+        <div class="card-body">
+            <div th:if="${reconocimientos == null or #lists.isEmpty(reconocimientos)}" class="text-center py-4 text-muted">
+                No hay reconocimientos registrados.
+            </div>
+
+            <div th:if="${reconocimientos != null and !#lists.isEmpty(reconocimientos)}" class="list-group">
+                <div th:each="r : ${reconocimientos}" class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-bold" th:text="${r.nombre}">Nombre reconocimiento</div>
+                        <div class="small text-muted">
+                            <span th:text="${r.tipo}">Tipo</span>
+                            <span th:if="${r.ambito != null}"> · <span th:text="${r.ambito}">Ámbito</span></span>
+                            <span th:if="${r.fechaObtencion != null}">
+                                · <small th:text="${#temporals.format(r.fechaObtencion,'dd/MM/yyyy')}">Fecha</small>
+                            </span>
+                        </div>
+                        <div th:if="${r.descripcion != null}" class="mt-1" th:text="${r.descripcion}"></div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a th:if="${r.documentoPath != null}" th:href="@{/postulante/reconocimientos/archivo/{id}(id=${r.idReconocimiento})}" class="btn btn-sm btn-outline-primary" title="Ver documento">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </a>
+
+                        <!-- NO usar th:onclick con expresiones de texto: Thymeleaf lo restringe.
+                             En su lugar guardamos el nombre en data-nombre y usamos una función JS segura. -->
+                        <a th:href="@{/postulante/reconocimientos/eliminar/{id}(id=${r.idReconocimiento})}"
+                           class="btn btn-sm btn-outline-danger"
+                           th:attr="data-nombre=${r.nombre}"
+                           onclick="return confirmDelete(this);">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3 text-muted small">
+                Los archivos se almacenan en el servidor. Solo tú y el personal autorizado podrán descargarlos.
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{/postulante/hoja}" class="btn btn-outline-secondary">Volver a hoja de vida</a>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Función confirm segura: lee el nombre desde data-nombre -->
+<script>
+    function confirmDelete(el){
+        // lee el atributo data-nombre (Thymeleaf ya escapará correctamente el valor)
+        const nombre = el.getAttribute('data-nombre') || '';
+        return confirm('Eliminar reconocimiento: ' + nombre + '?');
+    }
+</script>
+</body>
+</html>

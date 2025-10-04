@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Mis evaluaciones</title>
+</head>
+
+<!-- Reutiliza tu layout base si lo tienes -->
+<body th:replace="~{layout/base :: base('rec-dashboard','Mis evaluaciones')}">
+
+<section class="container">
+    <h4 th:text="${titulo}">Mis evaluaciones</h4>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Convocatoria</th>
+                    <th>Rol</th>
+                    <th>Miembros</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="miembro : ${tribunales}">
+                    <td th:text="${miembro.tribunal.convocatoria != null ? miembro.tribunal.convocatoria.nombre : '—'}">Convocatoria</td>
+                    <td th:text="${miembro.rolTribunal}">PRESIDENTE</td>
+                    <td th:text="${miembro.tribunal.integrantes}">Decano, Coordinador, Vocal</td>
+                    <td>
+                        <a th:href="@{/tribunal/evaluar/{id}(id=${miembro.tribunal.idTribunal})}"
+                           class="btn btn-sm btn-primary">Evaluar</a>
+                    </td>
+                </tr>
+
+                <!-- Mensaje si no hay tribunales -->
+                <tr th:if="${#lists.isEmpty(tribunales)}">
+                    <td colspan="4">No hay tribunales asignados.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

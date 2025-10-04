@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Nuevo certificado</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body{background:#f8f9fa}
+        .sidebar{height:100vh;width:250px;position:fixed;top:0;left:0;background:#228B22;color:#fff;padding-top:20px}
+        .sidebar .brand{font-weight:700;font-size:1.35rem;text-align:center}
+        .sidebar .nav-link{color:rgba(255,255,255,.95);padding:10px 18px}
+        .sidebar .nav-link:hover,.sidebar .nav-link.active{background:#1a7f24;color:#fff}
+        .content{margin-left:250px;padding:24px}
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            cursor: pointer;
+        }
+        .file-upload-area:hover {
+            border-color: #198754;
+            background: #f0fff0;
+        }
+        .file-upload-area.dragover {
+            border-color: #198754;
+            background: #f0fff0;
+            transform: scale(1.02);
+        }
+        .file-info {
+            background: #e8f5e8;
+            border: 1px solid #198754;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        .progress-container {
+            margin-top: 10px;
+        }
+        .file-preview {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="brand mb-3">SCD-UTEQ<br><small>Postulante</small></div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/postulante"><i class="fa-solid fa-house me-2"></i>Inicio</a>
+        <a class="nav-link" href="/postulante/hoja"><i class="fa-solid fa-id-card me-2"></i>Hoja de vida</a>
+        <a class="nav-link" href="/postulante/educacion"><i class="fa-solid fa-graduation-cap me-2"></i>Formación académica</a>
+        <a class="nav-link" href="/postulante/exp-profesional"><i class="fa-solid fa-briefcase me-2"></i>Experiencia laboral</a>
+        <a class="nav-link active" href="/postulante/certificados"><i class="fa-solid fa-file-circle-plus me-2"></i>Certificados</a>
+        <a class="nav-link" href="/postulante/convocatorias"><i class="fa-solid fa-bullhorn me-2"></i>Convocatorias</a>
+        <a class="nav-link" href="/postulante/postulaciones"><i class="fa-solid fa-clipboard-check me-2"></i>Mis postulaciones</a>
+        <a class="nav-link text-danger mt-2" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión</a>
+    </nav>
+</aside>
+
+<div class="content">
+    <h2 class="text-success" th:text="${titulo}">Nuevo certificado</h2>
+
+    <!-- Mensajes de éxito o error -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/postulante/certificados/guardar}" method="post" enctype="multipart/form-data" id="certificadoForm">
+                <!-- Token CSRF -->
+                <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <!-- ID Hoja -->
+                <input type="hidden" name="idHoja" th:value="${idHoja}"/>
+
+                <div class="row g-3">
+                    <!-- Tipo certificado -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="tipo_certificado">Tipo certificado <span class="text-danger">*</span></label>
+                        <select name="tipo_certificado" id="tipo_certificado" class="form-select" required>
+                            <option value="">-- Seleccione --</option>
+                            <option value="CURSO" th:selected="${certificado != null and certificado.tipo_certificado == 'CURSO'}">Curso</option>
+                            <option value="CERTIFICACION" th:selected="${certificado != null and certificado.tipo_certificado == 'CERTIFICACION'}">Certificación</option>
+                            <option value="DIPLOMA" th:selected="${certificado != null and certificado.tipo_certificado == 'DIPLOMA'}">Diploma</option>
+                            <option value="FORMACION_ACADEMICA" th:selected="${certificado != null and certificado.tipo_certificado == 'FORMACION_ACADEMICA'}">Formación académica</option>
+                        </select>
+                    </div>
+
+                    <!-- Título -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="titulo">Título <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="titulo"
+                               id="titulo"
+                               class="form-control"
+                               required
+                               maxlength="200"
+                               th:value="${certificado != null ? certificado.titulo : ''}">
+                    </div>
+
+                    <!-- Institución -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="id_institucion">Institución</label>
+                        <select name="id_institucion" id="id_institucion" class="form-select">
+                            <option value="">-- Seleccione --</option>
+                            <option th:each="inst : ${instituciones}"
+                                    th:value="${inst.id_institucion}"
+                                    th:text="${inst.nombre}"
+                                    th:selected="${certificado != null and certificado.id_institucion != null and certificado.id_institucion == inst.id_institucion}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Área -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="area">Área</label>
+                        <input type="text"
+                               name="area"
+                               id="area"
+                               class="form-control"
+                               maxlength="100"
+                               th:value="${certificado != null ? certificado.area : ''}">
+                    </div>
+
+                    <!-- Nivel académico -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="nivel_academico">Nivel académico</label>
+                        <input type="text"
+                               name="nivel_academico"
+                               id="nivel_academico"
+                               class="form-control"
+                               maxlength="50"
+                               th:value="${certificado != null ? certificado.nivel_academico : ''}">
+                    </div>
+
+                    <!-- Duración -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="duracion_horas">Duración (horas)</label>
+                        <input type="number"
+                               name="duracion_horas"
+                               id="duracion_horas"
+                               class="form-control"
+                               min="1"
+                               max="9999"
+                               th:value="${certificado != null ? certificado.duracion_horas : ''}">
+                    </div>
+
+                    <!-- Modalidad -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="modalidad">Modalidad <span class="text-danger">*</span></label>
+                        <select name="modalidad" id="modalidad" class="form-select" required>
+                            <option value="">-- Seleccione --</option>
+                            <option value="PRESENCIAL" th:selected="${certificado != null and certificado.modalidad == 'PRESENCIAL'}">Presencial</option>
+                            <option value="VIRTUAL" th:selected="${certificado != null and certificado.modalidad == 'VIRTUAL'}">Virtual</option>
+                            <option value="SEMIPRESENCIAL" th:selected="${certificado != null and certificado.modalidad == 'SEMIPRESENCIAL'}">Semipresencial</option>
+                        </select>
+                    </div>
+
+                    <!-- Número de certificado -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="numero_certificado">Número de certificado</label>
+                        <input type="text"
+                               name="numero_certificado"
+                               id="numero_certificado"
+                               class="form-control"
+                               maxlength="50"
+                               th:value="${certificado != null ? certificado.numero_certificado : ''}">
+                    </div>
+
+                    <!-- Fechas -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="fecha_inicio">Fecha inicio</label>
+                        <input type="date"
+                               name="fecha_inicio"
+                               id="fecha_inicio"
+                               class="form-control"
+                               th:value="${certificado != null and certificado.fecha_inicio != null ? certificado.fecha_inicio : ''}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="fecha_fin">Fecha fin</label>
+                        <input type="date"
+                               name="fecha_fin"
+                               id="fecha_fin"
+                               class="form-control"
+                               th:value="${certificado != null and certificado.fecha_fin != null ? certificado.fecha_fin : ''}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="fecha_emision">Fecha emisión</label>
+                        <input type="date"
+                               name="fecha_emision"
+                               id="fecha_emision"
+                               class="form-control"
+                               th:value="${certificado != null and certificado.fecha_emision != null ? certificado.fecha_emision : ''}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="fecha_vencimiento">Fecha vencimiento</label>
+                        <input type="date"
+                               name="fecha_vencimiento"
+                               id="fecha_vencimiento"
+                               class="form-control"
+                               th:value="${certificado != null and certificado.fecha_vencimiento != null ? certificado.fecha_vencimiento : ''}">
+                    </div>
+
+                    <!-- Archivo PDF -->
+                    <div class="col-md-12">
+                        <label class="form-label">
+                            <i class="fa-solid fa-file-pdf text-danger me-2"></i>
+                            Certificado PDF
+                        </label>
+
+                        <!-- Mostrar archivo existente si estamos editando -->
+                        <div th:if="${certificado != null and certificado.documento_path != null}" class="mb-3">
+                            <div class="alert alert-info">
+                                <i class="fa-solid fa-file-pdf text-danger me-2"></i>
+                                Archivo actual: <span th:text="${certificado.documento_path}"></span>
+                                <br>
+                                <small class="text-muted">Puede subir un nuevo archivo para reemplazar el actual</small>
+                            </div>
+                        </div>
+
+                        <!-- Área de carga -->
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fa-solid fa-cloud-arrow-up fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Arrastre su certificado PDF aquí</h5>
+                            <p class="text-muted mb-2">o haga clic para seleccionar archivo</p>
+                            <small class="text-muted">
+                                <i class="fa-solid fa-info-circle me-1"></i>
+                                Tamaño máximo: 10MB | Solo archivos PDF
+                            </small>
+                            <input type="file"
+                                   id="archivo_pdf"
+                                   name="archivo_pdf"
+                                   accept=".pdf,application/pdf"
+                                   class="d-none">
+                        </div>
+
+                        <!-- Información del archivo seleccionado -->
+                        <div id="fileInfo" class="file-info d-none">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <i class="fa-solid fa-file-pdf text-danger me-2 fa-lg"></i>
+                                    <span id="fileName" class="fw-semibold"></span>
+                                    <small id="fileSize" class="text-muted ms-2"></small>
+                                </div>
+                                <button type="button" id="removeFile" class="btn btn-outline-danger btn-sm">
+                                    <i class="fa-solid fa-trash me-1"></i>Quitar
+                                </button>
+                            </div>
+                            <div class="progress-container d-none">
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted">Validando archivo...</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="col-md-12">
+                        <label class="form-label" for="descripcion">Descripción</label>
+                        <textarea name="descripcion"
+                                  id="descripcion"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Descripción adicional del certificado (opcional)"
+                                  th:text="${certificado != null ? certificado.descripcion : ''}"></textarea>
+                        <div class="form-text">
+                            <small class="text-muted">Máximo 500 caracteres</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a class="btn btn-secondary" href="/postulante/certificados">
+                        <i class="fa-solid fa-arrow-left me-2"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success" id="submitBtn">
+                        <i class="fa-solid fa-save me-2"></i>
+                        <span th:text="${certificado != null ? 'Actualizar certificado' : 'Guardar certificado'}">Guardar certificado</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('archivo_pdf');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeFile = document.getElementById('removeFile');
+        const form = document.getElementById('certificadoForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        let selectedFile = null;
+
+        // Drag & Drop functionality
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileUploadArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileUploadArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileUploadArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            fileUploadArea.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            fileUploadArea.classList.remove('dragover');
+        }
+
+        fileUploadArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+
+                if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                    showAlert('Solo se permiten archivos PDF', 'danger');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    showAlert('El archivo debe ser menor a 10MB', 'danger');
+                    return;
+                }
+
+                selectedFile = file;
+                displayFileInfo(file);
+                showProgress();
+            }
+        }
+
+        function displayFileInfo(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = `(${formatFileSize(file.size)})`;
+            fileUploadArea.classList.add('d-none');
+            fileInfo.classList.remove('d-none');
+        }
+
+        function showProgress() {
+            const progressContainer = document.querySelector('.progress-container');
+            const progressBar = document.querySelector('.progress-bar');
+
+            progressContainer.classList.remove('d-none');
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        progressContainer.classList.add('d-none');
+                        showAlert('Archivo validado correctamente', 'success');
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        removeFile.addEventListener('click', function() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileUploadArea.classList.remove('d-none');
+            fileInfo.classList.add('d-none');
+
+            const alerts = document.querySelectorAll('.alert:not(.alert-info)');
+            alerts.forEach(alert => alert.remove());
+        });
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showAlert(message, type) {
+            const existingAlerts = document.querySelectorAll('.alert:not(.alert-info)');
+            existingAlerts.forEach(alert => alert.remove());
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                <i class="fa-solid fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+
+            const title = document.querySelector('h2');
+            title.insertAdjacentElement('afterend', alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Validación del formulario
+        form.addEventListener('submit', function(e) {
+            const tipoCertificado = document.querySelector('[name="tipo_certificado"]').value;
+            const titulo = document.querySelector('[name="titulo"]').value;
+            const modalidad = document.querySelector('[name="modalidad"]').value;
+
+            if (!tipoCertificado || !titulo.trim() || !modalidad) {
+                e.preventDefault();
+                showAlert('Por favor complete todos los campos obligatorios marcados con *', 'warning');
+                return;
+            }
+
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Guardando...';
+            submitBtn.disabled = true;
+        });
+
+        // Validación de fechas
+        const fechaInicio = document.querySelector('[name="fecha_inicio"]');
+        const fechaFin = document.querySelector('[name="fecha_fin"]');
+        const fechaEmision = document.querySelector('[name="fecha_emision"]');
+        const fechaVencimiento = document.querySelector('[name="fecha_vencimiento"]');
+
+        function validateDates() {
+            const inicio = new Date(fechaInicio.value);
+            const fin = new Date(fechaFin.value);
+            const emision = new Date(fechaEmision.value);
+            const vencimiento = new Date(fechaVencimiento.value);
+
+            if (fechaInicio.value && fechaFin.value && inicio > fin) {
+                showAlert('La fecha de fin debe ser posterior a la fecha de inicio', 'warning');
+                fechaFin.focus();
+            }
+
+            if (fechaEmision.value && fechaVencimiento.value && emision > vencimiento) {
+                showAlert('La fecha de vencimiento debe ser posterior a la fecha de emisión', 'warning');
+                fechaVencimiento.focus();
+            }
+        }
+
+        [fechaInicio, fechaFin, fechaEmision, fechaVencimiento].forEach(input => {
+            if (input) {
+                input.addEventListener('change', validateDates);
+            }
+        });
+    });
+</script>
+</body>
+</html>

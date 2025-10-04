@@ -1,0 +1,33 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Tribunales</title>
+</head>
+<body th:replace="~{layout/base :: base(active, title=${titulo})}">
+<section class="container">
+    <h2 th:text="${titulo}">Tribunales</h2>
+    <a th:href="@{/admin/tribunal/conformacion}">Crear nuevo tribunal</a>
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Convocatoria</th>
+            <th>Estado</th>
+            <th>Acción</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${tribunales}">
+            <td th:text="${t.nombre}">Nombre</td>
+            <td th:text="${t.convocatoria != null ? t.convocatoria.nombre : '-'}">Convocatoria</td>
+            <td th:text="${t.estado}">ACTIVO</td>
+            <td>
+                <a th:href="@{/admin/tribunal/{id}/miembros(id=${t.idTribunal})}">Miembros</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

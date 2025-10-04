@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Certificados</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body{background:#f8f9fa}
+        .sidebar{height:100vh;width:250px;position:fixed;top:0;left:0;background:#228B22;color:#fff;padding-top:20px}
+        .sidebar .brand{font-weight:700;font-size:1.35rem;text-align:center}
+        .sidebar .nav-link{color:rgba(255,255,255,.95);padding:10px 18px}
+        .sidebar .nav-link:hover,.sidebar .nav-link.active{background:#1a7f24;color:#fff}
+        .content{margin-left:250px;padding:24px}
+        .card-uteq{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+        .pdf-link{color:#dc3545;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+        .pdf-link:hover{color:#a71e2a;text-decoration:underline}
+        .no-pdf{color:#6c757d;font-style:italic;display:inline-flex;align-items:center;gap:6px}
+        .certificate-cell{max-width:200px;word-wrap:break-word}
+        .tooltip-custom{font-size:0.875rem}
+
+        /* Estilos para el sistema de filtros */
+        .filter-tabs {
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+        .filter-tab {
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            color: #6c757d;
+            font-weight: 500;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+        }
+        .filter-tab:hover {
+            background-color: #f8f9fa;
+            color: #495057;
+        }
+        .filter-tab.active {
+            color: #228B22;
+            background-color: #fff;
+            border-bottom: 2px solid #228B22;
+        }
+        .filter-tab .badge {
+            margin-left: 8px;
+            background-color: #228B22;
+        }
+        .filter-tab.active .badge {
+            background-color: #1a7f24;
+        }
+
+        /* Animaciones para las filas */
+        .certificate-row {
+            transition: all 0.3s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .certificate-row.hidden {
+            opacity: 0;
+            transform: translateY(-10px);
+            display: none;
+        }
+
+        /* Indicador de filtro activo */
+        .filter-indicator {
+            background: linear-gradient(135deg, #228B22, #1a7f24);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .filter-indicator.show {
+            display: inline-block;
+        }
+
+        /* Contador de resultados */
+        .results-counter {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="brand mb-3">SCD-UTEQ<br><small>Postulante</small></div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/postulante"><i class="fa-solid fa-house me-2"></i>Inicio</a>
+        <a class="nav-link" href="/postulante/hoja"><i class="fa-solid fa-id-card me-2"></i>Hoja de vida</a>
+        <a class="nav-link" href="/postulante/educacion"><i class="fa-solid fa-graduation-cap me-2"></i>Formación académica</a>
+        <a class="nav-link" href="/postulante/exp-profesional"><i class="fa-solid fa-briefcase me-2"></i>Experiencia laboral</a>
+        <a class="nav-link active" href="/postulante/certificados"><i class="fa-solid fa-file-circle-plus me-2"></i>Certificados</a>
+        <a class="nav-link" href="/postulante/convocatorias"><i class="fa-solid fa-bullhorn me-2"></i>Convocatorias</a>
+        <a class="nav-link" href="/postulante/postulaciones"><i class="fa-solid fa-clipboard-check me-2"></i>Mis postulaciones</a>
+        <a class="nav-link text-danger mt-2" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión</a>
+    </nav>
+</aside>
+
+<main class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-success" th:text="${titulo}">Certificados</h2>
+        <a th:href="@{/postulante/certificados/nuevo}" class="btn btn-success">
+            <i class="fa fa-plus"></i> Nuevo
+        </a>
+    </div>
+
+    <!-- Mensajes de éxito o error -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card card-uteq p-3">
+        <!-- Sistema de filtros por pestañas -->
+        <div class="filter-tabs d-flex flex-wrap mb-3">
+            <button class="filter-tab active" data-filter="todos">
+                <i class="fa-solid fa-list me-2"></i>Todos
+                <span class="badge" id="count-todos">0</span>
+            </button>
+            <button class="filter-tab" data-filter="CURSO">
+                <i class="fa-solid fa-chalkboard-teacher me-2"></i>Cursos
+                <span class="badge" id="count-cursos">0</span>
+            </button>
+            <button class="filter-tab" data-filter="DIPLOMA">
+                <i class="fa-solid fa-certificate me-2"></i>Diplomas
+                <span class="badge" id="count-diplomas">0</span>
+            </button>
+            <button class="filter-tab" data-filter="CERTIFICACION">
+                <i class="fa-solid fa-award me-2"></i>Certificaciones
+                <span class="badge" id="count-certificaciones">0</span>
+            </button>
+            <button class="filter-tab" data-filter="TALLER">
+                <i class="fa-solid fa-tools me-2"></i>Talleres
+                <span class="badge" id="count-talleres">0</span>
+            </button>
+            <button class="filter-tab" data-filter="CONFERENCIA">
+                <i class="fa-solid fa-microphone me-2"></i>Conferencias
+                <span class="badge" id="count-conferencias">0</span>
+            </button>
+            <button class="filter-tab" data-filter="OTROS">
+                <i class="fa-solid fa-ellipsis me-2"></i>Otros
+                <span class="badge" id="count-otros">0</span>
+            </button>
+        </div>
+
+        <!-- Indicador de filtro activo -->
+        <div class="filter-indicator" id="filter-indicator">
+            <i class="fa-solid fa-filter me-2"></i>
+            Mostrando: <span id="filter-text">Todos los certificados</span>
+        </div>
+
+        <!-- Contador de resultados -->
+        <div class="results-counter">
+            <i class="fa-solid fa-list-ol me-2"></i>
+            Mostrando <span id="visible-count">0</span> de <span id="total-count">0</span> certificados
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Título</th>
+                    <th>Institución</th>
+                    <th>Área</th>
+                    <th>Nivel académico</th>
+                    <th>Duración (hrs)</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Emisión</th>
+                    <th>Vencimiento</th>
+                    <th>Certificado PDF</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="certificates-table">
+                <tr th:each="row : ${lista}" class="certificate-row" th:attr="data-type=${row.tipo_certificado}">
+                    <td>
+                        <span class="badge bg-primary" th:text="${row.tipo_certificado}" th:class="${'badge ' +
+                            (row.tipo_certificado == 'CURSO' ? 'bg-primary' :
+                             row.tipo_certificado == 'DIPLOMA' ? 'bg-success' :
+                             row.tipo_certificado == 'CERTIFICACION' ? 'bg-warning text-dark' :
+                             row.tipo_certificado == 'TALLER' ? 'bg-dark' :
+                             row.tipo_certificado == 'CONFERENCIA' ? 'bg-danger' : 'bg-light text-dark')}">
+                            CURSO
+                        </span>
+                    </td>
+                    <td th:text="${row.titulo}">Título</td>
+                    <td th:text="${row.nombre_institucion != null ? row.nombre_institucion : (row.id_institucion != null ? 'Institución ID: ' + row.id_institucion : 'N/A')}">Institución</td>
+                    <td th:text="${row.area ?: 'N/A'}">Área</td>
+                    <td th:text="${row.nivel_academico ?: 'N/A'}">Nivel</td>
+                    <td th:text="${row.duracion_horas ?: '-'}">40</td>
+                    <td>
+                        <span th:if="${row.fecha_inicio != null}" th:text="${#temporals.format(row.fecha_inicio, 'dd/MM/yyyy')}">01/01/2024</span>
+                        <span th:unless="${row.fecha_inicio != null}">-</span>
+                    </td>
+                    <td th:text="${row.fecha_fin != null} ? ${#dates.format(row.fecha_fin, 'dd/MM/yyyy')} : '-'">31/01/2024</td>
+                    <td th:text="${row.fecha_emision != null} ? ${#dates.format(row.fecha_emision, 'dd/MM/yyyy')} : '-'">15/02/2024</td>
+                    <td th:text="${row.fecha_vencimiento != null} ? ${#dates.format(row.fecha_vencimiento, 'dd/MM/yyyy')} : '-'">15/02/2026</td>
+
+                    <!-- Columna de Certificado PDF -->
+                    <td class="certificate-cell">
+                        <!-- Si existe archivo PDF -->
+                        <div th:if="${row.ruta_archivo_pdf != null and !#strings.isEmpty(row.ruta_archivo_pdf)}">
+                            <a class="pdf-link"
+                               th:href="@{/postulante/certificados/pdf/{id}(id=${row.id_certificado})}"
+                               target="_blank"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               th:title="'Abrir: ' + ${row.nombre_archivo != null ? row.nombre_archivo : 'certificado.pdf'}">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                Ver PDF
+                            </a>
+                            <br>
+                            <small class="text-muted"
+                                   th:text="${row.nombre_archivo != null ? (row.nombre_archivo.length() > 20 ? row.nombre_archivo.substring(0, 17) + '...' : row.nombre_archivo) : 'certificado.pdf'}">
+                                certificado.pdf
+                            </small>
+                        </div>
+
+                        <!-- Si no existe archivo PDF pero hay descripción -->
+                        <div th:if="${(row.ruta_archivo_pdf == null or #strings.isEmpty(row.ruta_archivo_pdf)) and row.descripcion != null and !#strings.isEmpty(row.descripcion)}">
+                            <!-- Si la descripción es una URL -->
+                            <div th:if="${#strings.startsWith(row.descripcion, 'http')}">
+                                <a class="pdf-link"
+                                   th:href="${row.descripcion}"
+                                   target="_blank"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Abrir enlace externo">
+                                    <i class="fa-solid fa-external-link-alt"></i>
+                                    Ver enlace
+                                </a>
+                            </div>
+                            <!-- Si la descripción es texto -->
+                            <div th:unless="${#strings.startsWith(row.descripcion, 'http')}">
+                                <span class="text-muted"
+                                      data-bs-toggle="tooltip"
+                                      data-bs-placement="top"
+                                      th:title="${row.descripcion}">
+                                    <i class="fa-solid fa-info-circle"></i>
+                                    <span th:text="${row.descripcion.length() > 30 ? row.descripcion.substring(0, 27) + '...' : row.descripcion}">
+                                        Descripción
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Si no existe ni archivo PDF ni descripción -->
+                        <div th:if="${(row.ruta_archivo_pdf == null or #strings.isEmpty(row.ruta_archivo_pdf)) and (row.descripcion == null or #strings.isEmpty(row.descripcion))}">
+                            <span class="no-pdf">
+                                <i class="fa-solid fa-file-circle-xmark"></i>
+                                Sin archivo
+                            </span>
+                        </div>
+                    </td>
+
+                    <td class="text-center">
+                        <!-- Botón Editar -->
+                        <a class="btn btn-primary btn-sm me-1"
+                           th:href="@{/postulante/certificados/{id}(id=${row.id_certificado})}"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="top"
+                           title="Editar certificado">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+
+                        <!-- Botón Ver PDF (solo si existe) -->
+                        <a th:if="${row.ruta_archivo_pdf != null and !#strings.isEmpty(row.ruta_archivo_pdf)}"
+                           class="btn btn-info btn-sm me-1"
+                           th:href="@{/postulante/certificados/pdf/{id}(id=${row.id_certificado})}"
+                           target="_blank"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="top"
+                           title="Abrir PDF en nueva ventana">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+
+                        <!-- Eliminar con SweetAlert + POST -->
+                        <form th:action="@{'/postulante/certificados/' + ${row.id_certificado} + '/eliminar'}"
+                              method="post" class="d-inline form-delete">
+                            <input type="hidden" th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Eliminar certificado">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                <!-- Mensaje cuando no hay resultados para el filtro -->
+                <tr id="no-results-row" style="display: none;">
+                    <td colspan="12" class="text-center text-muted py-4">
+                        <i class="fa-solid fa-filter fa-2x mb-2 d-block"></i>
+                        No hay certificados que coincidan con el filtro seleccionado.
+                    </td>
+                </tr>
+
+                <!-- Mensaje cuando no hay certificados -->
+                <tr th:if="${#lists.isEmpty(lista)}" id="empty-table-row">
+                    <td colspan="12" class="text-center text-muted py-4">
+                        <i class="fa-solid fa-inbox fa-2x mb-2 d-block"></i>
+                        No hay certificados registrados.<br>
+                        <small>Haga clic en "Nuevo" para agregar su primer certificado.</small>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3 d-flex justify-content-between align-items-center">
+            <a class="btn btn-secondary" href="/postulante/hoja">
+                <i class="fa-solid fa-arrow-left me-2"></i>Volver
+            </a>
+
+            <small class="text-muted" th:if="${!#lists.isEmpty(lista)}">
+                <i class="fa-solid fa-info-circle me-1"></i>
+                Total de certificados: <span th:text="${#lists.size(lista)}" id="total-certificates">0</span>
+            </small>
+        </div>
+    </div>
+</main>
+
+<!-- Modal para vista previa de PDF -->
+<div class="modal fade" id="pdfModal" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pdfModalLabel">
+                    <i class="fa-solid fa-file-pdf text-danger me-2"></i>
+                    Vista previa del certificado
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe id="pdfViewer"
+                        style="width: 100%; height: 70vh; border: none;"
+                        src="">
+                </iframe>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fa-solid fa-times me-2"></i>Cerrar
+                </button>
+                <a id="pdfDownloadLink" href="" target="_blank" class="btn btn-primary">
+                    <i class="fa-solid fa-external-link-alt me-2"></i>Abrir en nueva ventana
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('=== SISTEMA DE FILTROS - VERSIÓN SIMPLIFICADA ===');
+
+        // Variables globales
+        let currentFilter = 'todos';
+
+        // Inicializar tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl, {
+                customClass: 'tooltip-custom'
+            })
+        });
+
+        // Función para contar y actualizar badges
+        function updateCounters() {
+            console.log('Actualizando contadores...');
+
+            // Buscar todas las filas de certificados de forma más directa
+            const tableBody = document.querySelector('#certificates-table');
+            if (!tableBody) {
+                console.error('No se encontró el tbody con id certificates-table');
+                return;
+            }
+
+            const allRows = tableBody.querySelectorAll('tr');
+            console.log('Total de filas encontradas:', allRows.length);
+
+            const counts = {
+                todos: 0,
+                CURSO: 0,
+                DIPLOMA: 0,
+                CERTIFICACION: 0,
+                TALLER: 0,
+                CONFERENCIA: 0,
+                OTROS: 0
+            };
+
+            allRows.forEach((row, index) => {
+                // Saltar filas especiales
+                if (row.id === 'no-results-row' || row.id === 'empty-table-row') {
+                    console.log(`Saltando fila especial: ${row.id}`);
+                    return;
+                }
+
+                // Buscar el badge para obtener el tipo
+                const badge = row.querySelector('.badge');
+                if (badge) {
+                    const type = badge.textContent.trim().toUpperCase();
+                    console.log(`Fila ${index + 1}: Tipo encontrado = "${type}"`);
+
+                    counts.todos++;
+
+                    // Asignar data-type si no existe
+                    if (!row.getAttribute('data-type')) {
+                        row.setAttribute('data-type', type);
+                        row.classList.add('certificate-row');
+                    }
+
+                    if (type === 'CURSO') {
+                        counts.CURSO++;
+                    } else if (type === 'DIPLOMA') {
+                        counts.DIPLOMA++;
+                    } else if (type === 'CERTIFICACION') {
+                        counts.CERTIFICACION++;
+                    } else if (type === 'TALLER') {
+                        counts.TALLER++;
+                    } else if (type === 'CONFERENCIA') {
+                        counts.CONFERENCIA++;
+                    } else {
+                        counts.OTROS++;
+                        console.log(`Tipo "${type}" asignado a OTROS`);
+                    }
+                } else {
+                    console.log(`Fila ${index + 1}: No se encontró badge`);
+                }
+            });
+
+            console.log('Contadores finales:', counts);
+
+            // Actualizar los badges en la interfaz
+            document.getElementById('count-todos').textContent = counts.todos;
+            document.getElementById('count-cursos').textContent = counts.CURSO;
+            document.getElementById('count-diplomas').textContent = counts.DIPLOMA;
+            document.getElementById('count-certificaciones').textContent = counts.CERTIFICACION;
+            document.getElementById('count-talleres').textContent = counts.TALLER;
+            document.getElementById('count-conferencias').textContent = counts.CONFERENCIA;
+            document.getElementById('count-otros').textContent = counts.OTROS;
+
+            // Actualizar contadores totales
+            const totalElement = document.getElementById('total-count');
+            const totalCertificatesElement = document.getElementById('total-certificates');
+            if (totalElement) totalElement.textContent = counts.todos;
+            if (totalCertificatesElement) totalCertificatesElement.textContent = counts.todos;
+
+            console.log('Badges actualizados en la interfaz');
+        }
+
+        // Función para filtrar certificados
+        function filterCertificates(filter) {
+            console.log(`Filtrando por: ${filter}`);
+
+            const allRows = document.querySelectorAll('.certificate-row');
+            let visibleCount = 0;
+
+            allRows.forEach(row => {
+                const type = row.getAttribute('data-type');
+                let shouldShow = false;
+
+                if (filter === 'todos') {
+                    shouldShow = true;
+                } else if (filter === 'OTROS') {
+                    const mainTypes = ['CURSO', 'DIPLOMA', 'CERTIFICACION', 'TALLER', 'CONFERENCIA'];
+                    shouldShow = !mainTypes.includes(type);
+                } else {
+                    shouldShow = type === filter;
+                }
+
+                if (shouldShow) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Actualizar contador visible
+            const visibleCountElement = document.getElementById('visible-count');
+            if (visibleCountElement) {
+                visibleCountElement.textContent = visibleCount;
+            }
+
+            // Manejar mensaje de "sin resultados"
+            const noResultsRow = document.getElementById('no-results-row');
+            if (visibleCount === 0 && allRows.length > 0) {
+                noResultsRow.style.display = '';
+            } else {
+                noResultsRow.style.display = 'none';
+            }
+
+            console.log(`Certificados visibles: ${visibleCount}`);
+        }
+
+        // Configurar event listeners para los filtros
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const filter = this.dataset.filter;
+
+                // Remover active de todos
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                // Agregar active al seleccionado
+                this.classList.add('active');
+
+                // Filtrar
+                filterCertificates(filter);
+                currentFilter = filter;
+            });
+        });
+
+        // Inicializar
+        setTimeout(() => {
+            updateCounters();
+            filterCertificates('todos');
+        }, 100);
+
+        // Manejar eliminación con SweetAlert
+        document.querySelectorAll('.form-delete').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const thisForm = this;
+
+                Swal.fire({
+                    title: '¿Eliminar este certificado?',
+                    text: 'Esta acción eliminará el certificado y su archivo PDF asociado (si existe).',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fa-solid fa-trash me-2"></i>Sí, eliminar',
+                    cancelButtonText: '<i class="fa-solid fa-times me-2"></i>Cancelar',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        confirmButton: 'btn btn-danger',
+                        cancelButton: 'btn btn-secondary'
+                    },
+                    buttonsStyling: false
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: 'Eliminando...',
+                            text: 'Por favor espere',
+                            icon: 'info',
+                            allowOutsideClick: false,
+                            showConfirmButton: false,
+                            didOpen: () => {
+                                Swal.showLoading()
+                            }
+                        });
+                        thisForm.submit();
+                    }
+                });
+            });
+        });
+
+        // Auto-ocultar alertas después de 5 segundos
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+
+        // Mejorar la experiencia de los enlaces PDF
+        document.querySelectorAll('.pdf-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Abriendo...';
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 1000);
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

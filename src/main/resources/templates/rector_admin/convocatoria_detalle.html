@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title>Detalle de convocatoria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --verde:#228B22; --verde-osc:#1a7f24; }
+        body { background:#f6f7f9 }
+        .sidebar {
+            height:100vh;width:280px;position:fixed;top:0;left:0;background:var(--verde);color:#fff;
+            padding-top:18px;overflow-y:auto
+        }
+        .sidebar .brand { font-weight:800;font-size:1.25rem;padding:0 20px 6px }
+        .sidebar .badge-role {
+            background-color:rgba(255,255,255,.15);
+            border:1px solid rgba(255,255,255,.25)
+        }
+        .sidebar .menu-heading {
+            font-size:.75rem;letter-spacing:.04em;
+            text-transform:uppercase;opacity:.9;padding:.5rem 1.25rem;margin-top:.35rem
+        }
+        .sidebar .nav-link {
+            color:rgba(255,255,255,.92);padding:.55rem 1rem;
+            border-radius:.5rem;margin:.125rem .75rem
+        }
+        .sidebar .nav-link:hover {
+            color:#fff;background-color:var(--verde-osc)
+        }
+        .sidebar .nav-link.active {
+            background-color:var(--verde-osc);color:#fff;border-left:4px solid #fff
+        }
+        .content { margin-left:280px;padding:24px;min-height:100vh }
+    </style>
+</head>
+
+<body>
+<!-- Menú lateral del Rector Administrativo -->
+<aside class="sidebar">
+    <div class="brand d-flex justify-content-between align-items-center">
+        <span>SCD-UTEQ</span>
+        <span class="badge badge-role ms-auto">👨‍⚖️ RECTOR</span>
+    </div>
+
+    <div class="menu-heading">Rector Administrativo</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/rector">
+                <i class="fa-solid fa-building-columns me-2"></i> Inicio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/rector/convocatorias">
+                <i class="fa-solid fa-file-circle-check me-2"></i> Convocatorias
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/postulaciones">
+                <i class="fa-solid fa-users-viewfinder me-2"></i> Postulantes
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/historial">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-heading">Sesión</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar Sesión
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Contenido principal -->
+<main class="content">
+    <section>
+        <h5 class="mb-3">Detalle de convocatoria</h5>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <p><strong>Facultad:</strong> <span th:text="${convocatoria.facultad}"></span></p>
+                <p><strong>Departamento:</strong> <span th:text="${convocatoria.departamento}"></span></p>
+                <p><strong>Carrera:</strong> <span th:text="${convocatoria.carrera}"></span></p>
+                <p><strong>Perfil requerido:</strong> <span th:text="${convocatoria.perfilRequerido}"></span></p>
+
+                <!-- Nuevos campos -->
+                <p><strong>Campo amplio:</strong> <span th:text="${convocatoria.campoAmplio}"></span></p>
+                <p><strong>Campo específico:</strong> <span th:text="${convocatoria.campoEspecifico}"></span></p>
+                <p><strong>Campo detallado:</strong> <span th:text="${convocatoria.campoDetallado}"></span></p>
+
+                <p><strong>Vacantes:</strong> <span th:text="${convocatoria.numeroVacantes}"></span></p>
+                <p><strong>Tipo de dedicación:</strong> <span th:text="${convocatoria.tipoDedicacion}"></span></p>
+                <p><strong>Remuneración:</strong> $<span th:text="${convocatoria.remuneracionPropuesta}"></span></p>
+                <p><strong>Inicio propuesto:</strong> <span th:text="${convocatoria.fechaInicioPropuesta}"></span></p>
+                <p><strong>Duración (meses):</strong> <span th:text="${convocatoria.duracionMeses}"></span></p>
+                <p><strong>Fecha de solicitud:</strong> <span th:text="${convocatoria.fechaSolicitud}"></span></p>
+
+                <p><strong>Justificación:</strong> <span th:text="${convocatoria.justificacion}"></span></p>
+                <p><strong>Descripción:</strong> <span th:text="${convocatoria.descripcion}"></span></p>
+                <p><strong>Documentos adjuntos:</strong> <span th:text="${convocatoria.documentosAdjuntos}"></span></p>
+                <p><strong>N° vacante (opcional):</strong> <span th:text="${convocatoria.numeroVacante}"></span></p>
+
+                <p><strong>Estado actual:</strong>
+                    <span class="badge bg-info" th:text="${convocatoria.estado}"></span>
+                </p>
+            </div>
+        </div>
+
+        <h6>Historial de decisiones</h6>
+        <ul class="list-group">
+            <li class="list-group-item" th:each="ap : ${historial}">
+                <b th:text="${ap.estadoAprobacion}"></b> -
+                <span th:text="${ap.observacion}"></span>
+                (<i th:text="${ap.fechaAprobacion}"></i>)
+            </li>
+            <li class="list-group-item text-muted"
+                th:if="${historial==null or #lists.isEmpty(historial)}">
+                No hay decisiones registradas
+            </li>
+        </ul>
+
+        <div class="mt-3">
+            <a class="btn btn-secondary" href="/rector/convocatorias">
+                <i class="fa fa-arrow-left me-1"></i> Volver
+            </a>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

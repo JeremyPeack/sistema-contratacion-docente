@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: base('rec-postulaciones', 'Postulaciones Recibidas')}">
+
+<section class="card card-body shadow">
+    <h5 class="mb-3">📄 Postulaciones Recibidas</h5>
+    <table class="table table-bordered table-hover table-sm">
+        <thead class="table-light">
+        <tr>
+            <th>#</th>
+            <th>Convocatoria</th>
+            <th>Facultad</th>
+            <th>Departamento</th>
+            <th>Carrera</th>
+            <th>Postulante</th>
+            <th>Email</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Ver Perfil</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p, stat : ${postulaciones}">
+            <td th:text="${stat.index + 1}"></td>
+            <td th:text="${p.titulo}"></td>
+            <td th:text="${p.facultad}"></td>
+            <td th:text="${p.departamento}"></td>
+            <td th:text="${p.carrera}"></td>
+            <td th:text="${p.nombres + ' ' + p.apellidos}"></td>
+            <td th:text="${p.email}"></td>
+            <td th:text="${p.fecha_postulacion}"></td>
+            <td th:text="${p.estado}"></td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/rector/postulantes/perfil/{id}(id=${p.id_usuario})}">
+                    Ver
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+</html>

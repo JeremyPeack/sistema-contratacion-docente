@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: base('rec-conv', 'Postulantes de la convocatoria')}">
+
+<body>
+<section class="container mt-3">
+
+    <h5 class="mb-3">Lista de postulantes</h5>
+
+    <div th:if="${postulantes.isEmpty()}">
+        <div class="alert alert-info">No hay postulantes registrados para esta convocatoria.</div>
+    </div>
+
+    <div th:if="${!postulantes.isEmpty()}">
+        <table class="table table-bordered table-hover">
+            <thead class="table-success">
+            <tr>
+                <th>#</th>
+                <th>Apellidos</th>
+                <th>Nombres</th>
+                <th>Usuario</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p, i : ${postulantes}">
+                <td th:text="${i.index + 1}">1</td>
+                <td th:text="${p.apellidos}">Apellidos</td>
+                <td th:text="${p.nombres}">Nombres</td>
+                <td th:text="${p.username}">usuario</td>
+                <td th:text="${p.email}">correo</td>
+                <td>
+                    <a th:href="@{'/rector/postulante/' + ${p.id_usuario} + '/perfil'}"
+                       class="btn btn-sm btn-primary">
+                        Ver perfil
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a th:href="@{/rector/convocatorias}" class="btn btn-secondary mt-3">
+        <i class="fa fa-arrow-left"></i> Regresar
+    </a>
+</section>
+</body>
+</html>

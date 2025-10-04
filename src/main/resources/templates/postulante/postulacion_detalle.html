@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Detalle de postulación</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>.content{padding:24px}</style>
+</head>
+<body>
+<main class="content container" th:with="
+        pid=${postulacion['id_postulacion'] != null ? postulacion['id_postulacion'] :
+             (postulacion['idPostulacion'] != null ? postulacion['idPostulacion'] :
+             (postulacion['id'] != null ? postulacion['id'] : 0))},
+        titulo=${postulacion['convocatoriaTitulo'] != null ? postulacion['convocatoriaTitulo'] :
+               (postulacion['titulo'] != null ? postulacion['titulo'] :
+               (postulacion['convocatoria'] != null ? postulacion['convocatoria'] : 'Convocatoria'))},
+        numero=${postulacion['numero_convocatoria'] != null ? postulacion['numero_convocatoria'] :
+               (postulacion['numeroConvocatoria'] != null ? postulacion['numeroConvocatoria'] : '')},
+        fecha=${postulacion['fecha_postulacion'] != null ? postulacion['fecha_postulacion'] :
+              (postulacion['fechaPostulacion'] != null ? postulacion['fechaPostulacion'] : null)},
+        estado=${postulacion['estado'] != null ? postulacion['estado'] :
+              (postulacion['estadoPostulacion'] != null ? postulacion['estadoPostulacion'] : '-')}
+    ">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="m-0" th:text="${titulo}">Convocatoria</h3>
+            <div class="text-muted small" th:text="${numero}">#000</div>
+        </div>
+        <div class="text-end">
+            <a th:href="@{/postulante/postulaciones}" class="btn btn-outline-secondary me-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Volver
+            </a>
+            <span class="badge bg-light text-dark" th:text="${estado}">ESTADO</span>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Fecha de postulación</dt>
+                <dd class="col-sm-9" th:text="${fecha != null ? #dates.format(fecha,'dd/MM/yyyy') : '-'}">-</dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9" th:text="${estado}">—</dd>
+
+                <dt class="col-sm-3">Observaciones</dt>
+                <dd class="col-sm-9"
+                    th:text="${postulacion['observaciones'] != null ? postulacion['observaciones'] :
+                             (postulacion['observacion'] != null ? postulacion['observacion'] : '-')}">-</dd>
+
+                <dt class="col-sm-3">Puntaje formación</dt>
+                <dd class="col-sm-9"
+                    th:text="${postulacion['puntaje_formacion'] != null ? postulacion['puntaje_formacion'] :
+                             (postulacion['puntajeFormacion'] != null ? postulacion['puntajeFormacion'] : '-')}">-</dd>
+
+                <dt class="col-sm-3">Puntaje experiencia</dt>
+                <dd class="col-sm-9"
+                    th:text="${postulacion['puntaje_experiencia'] != null ? postulacion['puntaje_experiencia'] :
+                             (postulacion['puntajeExperiencia'] != null ? postulacion['puntajeExperiencia'] : '-')}">-</dd>
+
+                <dt class="col-sm-3">Puntaje total</dt>
+                <dd class="col-sm-9"
+                    th:text="${postulacion['puntaje_total'] != null ? postulacion['puntaje_total'] :
+                             (postulacion['puntajeTotal'] != null ? postulacion['puntajeTotal'] : '-')}">-</dd>
+
+                <dt class="col-sm-3">Posición ranking</dt>
+                <dd class="col-sm-9"
+                    th:text="${postulacion['posicion_ranking'] != null ? postulacion['posicion_ranking'] :
+                             (postulacion['posicionRanking'] != null ? postulacion['posicionRanking'] : '-')}">-</dd>
+
+                <dt class="col-sm-3">Aprobado</dt>
+                <dd class="col-sm-9" th:text="${postulacion['aprobado'] != null ? (postulacion['aprobado'] ? 'Sí' : 'No') :
+                                                  (postulacion['aprobadoBoolean'] != null ? (postulacion['aprobadoBoolean'] ? 'Sí' : 'No') : '-')}">-</dd>
+
+                <dt class="col-sm-3">Acta final</dt>
+                <dd class="col-sm-9" th:text="${postulacion['acta_final'] != null ? postulacion['acta_final'] : '-'}">-</dd>
+
+                <dt class="col-sm-3">Resolución</dt>
+                <dd class="col-sm-9" th:text="${postulacion['resolución'] != null ? postulacion['resolución'] :
+                                               (postulacion['resolucion'] != null ? postulacion['resolucion'] : '-')}">-</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div th:if="${estado == 'REGISTRADA' or estado == 'Registrada'}" class="mb-3">
+        <form th:action="@{/postulante/postulaciones/cancelar/{id}(id=${pid})}" method="post" onsubmit="return confirm('Cancelar postulación?');">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-xmark me-1"></i> Cancelar postulación</button>
+        </form>
+    </div>
+
+    <div>
+        <a th:href="@{/postulante/convocatorias}" class="btn btn-outline-primary"><i class="fa-solid fa-bullhorn me-1"></i> Ver convocatorias</a>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

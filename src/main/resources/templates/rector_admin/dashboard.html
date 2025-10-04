@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title>Panel Rector Administrativo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --verde:#228B22; --verde-osc:#1a7f24; }
+        body { background:#f6f7f9 }
+        .sidebar {
+            height:100vh;width:280px;position:fixed;top:0;left:0;background:var(--verde);color:#fff;
+            padding-top:18px;overflow-y:auto
+        }
+        .sidebar .brand { font-weight:800;font-size:1.25rem;padding:0 20px 6px }
+        .sidebar .badge-role {
+            background-color:rgba(255,255,255,.15);
+            border:1px solid rgba(255,255,255,.25)
+        }
+        .sidebar .menu-heading {
+            font-size:.75rem;letter-spacing:.04em;
+            text-transform:uppercase;opacity:.9;padding:.5rem 1.25rem;margin-top:.35rem
+        }
+        .sidebar .nav-link {
+            color:rgba(255,255,255,.92);padding:.55rem 1rem;
+            border-radius:.5rem;margin:.125rem .75rem
+        }
+        .sidebar .nav-link:hover {
+            color:#fff;background-color:var(--verde-osc)
+        }
+        .sidebar .nav-link.active {
+            background-color:var(--verde-osc);color:#fff;border-left:4px solid #fff
+        }
+        .content { margin-left:280px;padding:24px;min-height:100vh }
+    </style>
+</head>
+
+<body>
+<!-- Menú lateral del Rector Administrativo -->
+<aside class="sidebar">
+    <div class="brand d-flex justify-content-between align-items-center">
+        <span>SCD-UTEQ</span>
+        <span class="badge badge-role ms-auto">👨‍⚖️ RECTOR</span>
+    </div>
+
+    <div class="menu-heading">Rector Administrativo</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link active" href="/rector">
+                <i class="fa-solid fa-building-columns me-2"></i> Inicio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/convocatorias">
+                <i class="fa-solid fa-file-circle-check me-2"></i> Convocatorias
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/postulaciones">
+                <i class="fa-solid fa-users-viewfinder me-2"></i> Postulantes
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/historial">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-heading">Sesión</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar Sesión
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Contenido principal -->
+<main class="content">
+    <section class="container">
+        <h2 class="mb-3">Panel Rector Administrativo</h2>
+
+        <div class="row text-center">
+            <div class="col-md-3">
+                <a th:href="@{/rector/convocatorias}" class="card bg-light p-3 d-block text-decoration-none">
+                    <h4 th:text="${stats.enviadas}">0</h4>
+                    <p class="mb-0">Convocatorias <b>Recibidas</b></p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light p-3">
+                    <h4 th:text="${stats.aprobadas}">0</h4>
+                    <p class="mb-0">Aprobadas</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light p-3">
+                    <h4 th:text="${stats.rechazadas}">0</h4>
+                    <p class="mb-0">Rechazadas</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light p-3">
+                    <h4 th:text="${stats.modificaciones}">0</h4>
+                    <p class="mb-0">Modificaciones Requeridas</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón regresar -->
+        <div class="mt-4 text-end">
+            <a href="/portal" class="btn btn-secondary">
+                <i class="fa fa-arrow-left me-1"></i> Regresar
+            </a>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

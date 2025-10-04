@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: base('dec-inicio','Panel del Decano')">
+<section>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <i class="fa-solid fa-bullhorn fa-2xl me-3"></i>
+                    <div>
+                        <div class="fw-bold">Convocatorias</div>
+                        <small class="text-muted">Crear y gestionar solicitudes</small>
+                    </div>
+                    <a class="btn btn-sm btn-success ms-auto" th:href="@{/decano/convocatorias}">
+                        Abrir
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <i class="fa-solid fa-clock fa-2xl me-3"></i>
+                    <div>
+                        <div class="fw-bold">Pendientes</div>
+                        <small class="text-muted">Revisiones por enviar</small>
+                    </div>
+                    <a class="btn btn-sm btn-outline-secondary ms-auto" th:href="@{/decano/convocatorias}">
+                        Ver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

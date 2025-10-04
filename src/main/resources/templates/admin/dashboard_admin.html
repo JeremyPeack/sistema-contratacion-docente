@@ -1,0 +1,124 @@
+<!-- templates/admin/dashboard_admin.html -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Panel de Administrador - SCD UTEQ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root{ --verde:#228B22; }
+        body{background-color:#f8f9fa}
+        .content{margin-left:280px;padding:20px}
+        .card-custom{border-radius:15px;box-shadow:0 4px 8px rgba(0,0,0,.07)}
+        .progress-bar-custom{background-color:var(--verde)}
+        footer{color:#6c757d;font-size:.85rem}
+        @media (max-width: 991.98px){
+            .content{margin-left:0}
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar reutilizable -->
+<div th:replace="~{layout/admin_menu :: adminSidebar('inicio')}"></div>
+
+<!-- Topbar para móviles -->
+<nav class="navbar navbar-light bg-white shadow-sm d-lg-none sticky-top">
+    <div class="container-fluid">
+        <button class="btn btn-outline-success" id="btnToggle">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="navbar-brand mb-0 h6">Panel de Administrador</span>
+    </div>
+</nav>
+
+<!-- Contenido -->
+<main class="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Panel de Administrador</h1>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h5 class="card-title text-success">
+                        <i class="fas fa-database me-2"></i> Resumen
+                    </h5>
+                    <p class="mb-1">Total de usuarios:
+                        <b th:text="${totalUsuarios}">0</b>
+                    </p>
+                    <p class="mb-0">Total de roles (aplicativo):
+                        <b th:text="${totalRoles}">0</b>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-shield-halved me-2"></i> Accesos
+                    </h5>
+                    <div class="progress" style="height:25px">
+                        <div class="progress-bar progress-bar-custom" style="width:100%">Administración habilitada</div>
+                    </div>
+                    <small class="text-muted mt-2 d-block">Gestione usuarios, roles del aplicativo y roles de BD.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Métricas placeholder -->
+    <div class="row g-4 mt-1">
+        <div class="col-lg-4">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h6 class="text-secondary mb-2"><i class="fa-solid fa-bullhorn me-2"></i> Convocatorias activas</h6>
+                    <p class="mb-0 text-muted">Pendiente de implementar</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h6 class="text-secondary mb-2"><i class="fa-solid fa-user-check me-2"></i> Postulaciones hoy</h6>
+                    <p class="mb-0 text-muted">Pendiente de implementar</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h6 class="text-secondary mb-2"><i class="fa-solid fa-file-contract me-2"></i> Contratos en proceso</h6>
+                    <p class="mb-0 text-muted">Pendiente de implementar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-4">
+        <span>© <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> SCD-UTEQ</span>
+    </footer>
+</main>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Toggle sidebar en móviles
+    const btn = document.getElementById('btnToggle');
+    const sidebar = document.getElementById('sidebar');
+    if (btn && sidebar) {
+        btn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios - SCD UTEQ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{ --verde:#228B22 }
+        body{background:#f8f9fa}
+        .content{margin-left:280px;padding:20px}
+        @media (max-width: 991.98px){ .content{margin-left:0} }
+        table{background:#fff;border-radius:12px;overflow:hidden}
+        .badge-role{background:rgba(34,139,34,.12);color:#1f6d1f;border:1px solid rgba(34,139,34,.25)}
+    </style>
+</head>
+<body>
+
+<!-- Sidebar reutilizable -->
+<div th:replace="~{layout/admin_menu :: adminSidebar('usuarios')}"></div>
+
+<!-- Topbar móvil -->
+<nav class="navbar navbar-light bg-white shadow-sm d-lg-none sticky-top">
+    <div class="container-fluid">
+        <button class="btn btn-outline-success" id="btnToggle"><i class="fa-solid fa-bars"></i></button>
+        <span class="navbar-brand mb-0 h6">Usuarios</span>
+    </div>
+</nav>
+
+<main class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4">Usuarios</h2>
+        <a class="btn btn-success" href="/admin/usuarios/nuevo">
+            <i class="fas fa-user-plus me-2"></i>Nuevo
+        </a>
+    </div>
+
+    <!-- Mensajes -->
+    <div th:if="${msg}" class="alert alert-success py-2">
+        <span th:text="${msg}">Operación exitosa</span>
+    </div>
+    <div th:if="${err}" class="alert alert-danger py-2">
+        <i class="fa-solid fa-circle-exclamation me-1"></i>
+        <span th:text="${err}">Ocurrió un error</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-success">
+            <tr>
+                <th style="width:80px">ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Roles (app)</th>
+                <th>Usuario BD</th>
+                <th style="width:120px">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.id}">1</td>
+                <td th:text="${u.username}">pcastrol</td>
+                <td th:text="${u.email}">pedro@uteq.edu.ec</td>
+
+                <!-- Roles como badges -->
+                <td>
+                    <span th:each="r : ${u.roles}"
+                          class="badge rounded-pill me-1 badge-role"
+                          th:text="${r.nombre}">ADMIN</span>
+                </td>
+
+                <!-- Usuario Postgres que generas internamente (p.ej. pcastrol) -->
+                <td th:text="${u.postgresUsername}">pcastrol</td>
+
+                <td>
+                    <a class="btn btn-sm btn-outline-primary"
+                       th:href="@{'/admin/usuarios/' + ${u.id}}">
+                        <i class="fa-regular fa-eye"></i>
+                    </a>
+                    <form th:action="@{'/admin/usuarios/' + ${u.id} + '/eliminar'}"
+                          method="post" class="d-inline"
+                          onsubmit="return confirm('¿Eliminar este usuario?');">
+                        <button class="btn btn-sm btn-outline-danger">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const btn=document.getElementById('btnToggle'), sidebar=document.getElementById('sidebar');
+    if(btn&&sidebar){ btn.addEventListener('click',()=>sidebar.classList.toggle('show')); }
+</script>
+</body>
+</html>

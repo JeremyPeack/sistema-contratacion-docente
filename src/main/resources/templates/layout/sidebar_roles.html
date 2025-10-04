@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+    <body>
+        <nav th:fragment="sidebar(active)" class="sidebar">
+
+            <div class="brand">
+                SCD-UTEQ
+                <div class="mt-1"
+                     th:with="uri=${#httpServletRequest != null ? #httpServletRequest.requestURI : ''},
+                      roleView=${#strings.startsWith(uri,'/admin') ? 'ADMIN' : ctxRole}"
+                     th:switch="${roleView}">
+                    <span th:case="'ADMIN'" class="badge badge-role"><i class="fa-solid fa-shield-halved me-1"></i>ADMIN</span>
+                    <span th:case="'TRIBUNAL'" class="badge badge-role"><i class="fa-solid fa-scale-balanced me-1"></i>TRIBUNAL</span>
+                    <span th:case="'DECANO'" class="badge badge-role"><i class="fa-solid fa-user-tie me-1"></i>DECANO</span>
+                    <span th:case="'RECTOR'" class="badge badge-role"><i class="fa-solid fa-building-columns me-1"></i>RECTOR</span>
+                    <span th:case="'POSTULANTE'" class="badge badge-role"><i class="fa-solid fa-id-card me-1"></i>POSTULANTE</span>
+                </div>
+            </div>
+
+            <!-- Decide menú por 'active' o por la URL; protege httpServletRequest -->
+            <div th:with="
+            a=${active}?:'',
+            uri=${#httpServletRequest != null ? #httpServletRequest.requestURI : ''},
+            isAdmin=${#strings.startsWith(a,'admin-') or #strings.startsWith(uri,'/admin')},
+            isTrib=${#strings.startsWith(a,'trib-')  or #strings.startsWith(uri,'/tribunal')},
+            isDec=${#strings.startsWith(a,'dec-')   or #strings.startsWith(uri,'/decano')},
+            isRec=${#strings.startsWith(a,'rec-')   or #strings.startsWith(uri,'/rector')},
+            isPost=${#strings.startsWith(a,'post-') or #strings.startsWith(uri,'/postulante')}
+          ">
+
+                <!-- ADMIN -->
+                <div sec:authorize="hasAnyRole('ADMIN','ADMINISTRADOR')" th:if="${isAdmin}">
+                    <div class="menu-heading">Administración</div>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='admin-inicio' ? ' active' : ''" href="/admin">
+                                <i class="fas fa-home me-2"></i> Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='usuarios' ? ' active' : ''" href="/admin/usuarios">
+                                <i class="fa-solid fa-users-gear me-2"></i> Usuarios
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='admin-revistas' ? ' active' : ''" href="/admin/revistas">
+                                <i class="fa-solid fa-book-open me-2"></i> Revistas
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- TRIBUNAL -->
+                <div sec:authorize="hasRole('TRIBUNAL')" th:if="${isTrib}">
+                    <div class="menu-heading">Tribunal</div>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='trib-inicio' ? ' active' : ''" href="/tribunal">
+                                <i class="fa-solid fa-scale-balanced me-2"></i> Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='trib-evaluaciones' ? ' active' : ''" href="/tribunal/evaluaciones">
+                                <i class="fa-solid fa-clipboard-check me-2"></i> Evaluaciones
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='trib-reportes' ? ' active' : ''" href="/tribunal/reportes">
+                                <i class="fa-solid fa-chart-pie me-2"></i> Reportes
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- DECANO -->
+                <div sec:authorize="hasRole('DECANO')" th:if="${isDec}">
+                    <div class="menu-heading">Decano</div>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='dec-inicio' ? ' active' : ''" href="/decano">
+                                <i class="fa-solid fa-user-tie me-2"></i> Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='dec-conv' ? ' active' : ''" href="/decano/convocatorias">
+                                <i class="fa-solid fa-bullhorn me-2"></i> Convocatorias
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- RECTOR ADMINISTRATIVO -->
+                <div sec:authorize="hasRole('RECTOR_ADMINISTRATIVO') or hasRole('RECTOR')" th:if="${isRec}">
+                    <div class="menu-heading">Rector Administrativo</div>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='rec-inicio' ? ' active' : ''" href="/rector">
+                                <i class="fa-solid fa-building-columns me-2"></i> Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='rec-conv' ? ' active' : ''" href="/rector/convocatorias">
+                                <i class="fa-solid fa-file-circle-check me-2"></i> Convocatorias
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='rec-hist' ? ' active' : ''" href="/rector/historial">
+                                <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- POSTULANTE -->
+                <div sec:authorize="hasRole('POSTULANTE')" th:if="${isPost}">
+                    <div class="menu-heading">Postulante</div>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='post-inicio' ? ' active' : ''" href="/postulante">
+                                <i class="fa-solid fa-id-card me-2"></i> Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${a}=='post-perfil' ? ' active' : ''" href="/postulante/perfil">
+                                <i class="fa-solid fa-user-pen me-2"></i> Mi hoja de vida
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <hr class="border-light opacity-50">
+                <ul class="nav flex-column mb-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Postulante - Sistema de Contratación Docente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            height: 100vh;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #228B22; /* Verde bosque */
+            padding-top: 20px;
+            color: white;
+            transition: all 0.3s;
+        }
+        .sidebar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        .sidebar-brand small {
+            opacity: 0.8;
+            font-size: 0.8rem;
+        }
+        .sidebar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            transition: all 0.2s;
+        }
+        .sidebar-nav .nav-link:hover {
+            color: white;
+            background-color: #1a7f24;
+        }
+        .sidebar-nav .nav-link.active {
+            background-color: #1a7f24;
+            color: white;
+            border-left: 4px solid #fff;
+        }
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        .card-custom {
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .progress-bar-custom {
+            background-color: #228B22;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand text-white mb-4">
+        SCD-UTEQ <br>
+        <small>Panel de Postulante</small>
+    </div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link active" href="#" data-bs-target="#general" data-bs-toggle="tab"><i class="fas fa-home me-2"></i> Inicio</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-target="#perfil" data-bs-toggle="tab"><i class="fas fa-user-circle me-2"></i> Mi Perfil</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-target="#documentos" data-bs-toggle="tab"><i class="fas fa-file-alt me-2"></i> Subir Documentos</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-target="#estado" data-bs-toggle="tab"><i class="fas fa-clipboard-list me-2"></i> Estado de Postulación</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a>
+        </li>
+    </ul>
+</div>
+
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Panel de Postulante</h1>
+        <div sec:authentication="name" class="fw-bold"></div>
+    </div>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="general">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <h5 class="card-title text-success"><i class="fas fa-bullhorn me-2"></i> Avisos Importantes</h5>
+                            <p>¡Bienvenido al Sistema de Contratación Docente!</p>
+                            <p>Asegúrate de completar toda tu información y subir los documentos requeridos antes de la fecha límite.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary"><i class="fas fa-chart-bar me-2"></i> Progreso de Postulación</h5>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar progress-bar-custom" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">25%</div>
+                            </div>
+                            <small class="text-muted mt-2 d-block">Completa tu perfil y sube tus documentos para avanzar.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="perfil">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h5 class="card-title text-success mb-4">Mi Información Personal</h5>
+                    <form>
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" id="fullName" value="Nombre del Usuario" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Correo Institucional</label>
+                            <input type="email" class="form-control" id="email" value="usuario@uteq.edu.ec" disabled>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Actualizar Información</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="documentos">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h5 class="card-title text-success mb-4">Subir Documentos Requeridos</h5>
+                    <p class="text-muted">Por favor, sube los siguientes documentos en formato PDF.</p>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Hoja de Vida
+                            <span class="badge bg-danger rounded-pill">Pendiente</span>
+                            <input type="file" class="form-control w-auto ms-auto" accept=".pdf">
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Título Universitario
+                            <span class="badge bg-success rounded-pill">Subido</span>
+                            <button class="btn btn-sm btn-info ms-2"><i class="fas fa-eye"></i> Ver</button>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Cédula de Identidad
+                            <span class="badge bg-danger rounded-pill">Pendiente</span>
+                            <input type="file" class="form-control w-auto ms-auto" accept=".pdf">
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="estado">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <h5 class="card-title text-success mb-4">Estado Actual de su Postulación</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Recepción de Postulación
+                            <span class="badge bg-success">Completado</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <i class="fas fa-clock text-warning me-2"></i>
+                            Revisión de Documentos
+                            <span class="badge bg-warning text-dark">En Progreso</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <i class="fas fa-times-circle text-danger me-2"></i>
+                            Entrevista
+                            <span class="badge bg-danger">Pendiente</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <i class="fas fa-info-circle text-primary me-2"></i>
+                            Resultado Final
+                            <span class="badge bg-secondary">Pendiente</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

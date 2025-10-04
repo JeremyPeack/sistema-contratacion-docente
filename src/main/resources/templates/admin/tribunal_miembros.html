@@ -1,0 +1,42 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Miembros</title>
+</head>
+<body th:replace="~{layout/base :: base(active, title=${titulo})}">
+<section class="container">
+    <h2 th:text="${titulo}">Miembros</h2>
+
+    <div>
+        <h4 th:text="${tribunal.nombre}">Tribunal nombre</h4>
+        <p>Convocatoria: <span th:text="${tribunal.convocatoria != null ? tribunal.convocatoria.nombre : '-'}"></span></p>
+    </div>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Activo</th>
+            <th>Acción</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${tribunal.tribunalMiembros}">
+            <td th:text="${m.usuario != null ? m.usuario.nombres + ' ' + m.usuario.apellidos : '—'}">Usuario</td>
+            <td th:text="${m.rolTribunal}">PRESIDENTE</td>
+            <td>
+                <span th:text="${m.activo ? 'Sí' : 'No'}">true</span>
+            </td>
+            <td>
+                <a th:href="@{/admin/tribunal/{idTribunal}/miembro/{idMiembro}/editar(idTribunal=${tribunal.idTribunal}, idMiembro=${m.id})}">Editar</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/admin/tribunal/lista}">Volver lista</a>
+</section>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title>Perfil del Postulante</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --verde:#228B22; --verde-osc:#1a7f24; }
+        body { background:#f6f7f9 }
+        .sidebar {
+            height:100vh;width:280px;position:fixed;top:0;left:0;background:var(--verde);color:#fff;
+            padding-top:18px;overflow-y:auto
+        }
+        .sidebar .brand { font-weight:800;font-size:1.25rem;padding:0 20px 6px }
+        .sidebar .badge-role {
+            background-color:rgba(255,255,255,.15);
+            border:1px solid rgba(255,255,255,.25)
+        }
+        .sidebar .menu-heading {
+            font-size:.75rem;letter-spacing:.04em;
+            text-transform:uppercase;opacity:.9;padding:.5rem 1.25rem;margin-top:.35rem
+        }
+        .sidebar .nav-link {
+            color:rgba(255,255,255,.92);padding:.55rem 1rem;
+            border-radius:.5rem;margin:.125rem .75rem
+        }
+        .sidebar .nav-link:hover {
+            color:#fff;background-color:var(--verde-osc)
+        }
+        .sidebar .nav-link.active {
+            background-color:var(--verde-osc);color:#fff;border-left:4px solid #fff
+        }
+        .content { margin-left:280px;padding:24px;min-height:100vh }
+    </style>
+</head>
+
+<body>
+<!-- Menú lateral del Rector Administrativo -->
+<aside class="sidebar">
+    <div class="brand d-flex justify-content-between align-items-center">
+        <span>SCD-UTEQ</span>
+        <span class="badge badge-role ms-auto">👨‍⚖️ RECTOR</span>
+    </div>
+
+    <div class="menu-heading">Rector Administrativo</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/rector">
+                <i class="fa-solid fa-building-columns me-2"></i> Inicio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/convocatorias">
+                <i class="fa-solid fa-file-circle-check me-2"></i> Convocatorias
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/rector/postulaciones">
+                <i class="fa-solid fa-users-viewfinder me-2"></i> Postulantes
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/historial">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-heading">Sesión</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar Sesión
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Contenido principal -->
+<main class="content">
+    <section>
+        <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- Header con botón de regreso -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5>
+                <i class="fa-solid fa-user-circle me-2"></i>
+                Perfil del Postulante: <span th:text="${perfil['nombres']} + ' ' + ${perfil['apellidos']}">Nombre Completo</span>
+            </h5>
+            <a href="/rector/postulaciones" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Volver a Postulaciones
+            </a>
+        </div>
+
+        <div class="row">
+            <!-- Información Personal -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="fa-solid fa-user me-2"></i>Información Personal</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Nombres:</strong></div>
+                            <div class="col-8" th:text="${perfil['nombres']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Apellidos:</strong></div>
+                            <div class="col-8" th:text="${perfil['apellidos']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Cédula:</strong></div>
+                            <div class="col-8" th:text="${perfil['cedula']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Email:</strong></div>
+                            <div class="col-8" th:text="${perfil['correo']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Teléfono:</strong></div>
+                            <div class="col-8" th:text="${perfil['telefono']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Dirección:</strong></div>
+                            <div class="col-8" th:text="${perfil['direccion']}">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de la Postulación -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fa-solid fa-briefcase me-2"></i>Información de Postulación</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Convocatoria:</strong></div>
+                            <div class="col-8" th:text="${perfil['titulo']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Facultad:</strong></div>
+                            <div class="col-8" th:text="${perfil['facultad']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Departamento:</strong></div>
+                            <div class="col-8" th:text="${perfil['departamento']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Carrera:</strong></div>
+                            <div class="col-8" th:text="${perfil['carrera']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Fecha Postulación:</strong></div>
+                            <div class="col-8" th:text="${perfil['fecha_postulacion']}">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Estado Actual:</strong></div>
+                            <div class="col-8">
+                                <span class="badge"
+                                      th:classappend="${perfil['estado'] == 'REGISTRADA' ? 'bg-warning text-dark' :
+                                                     perfil['estado'] == 'ENVIADA' ? 'bg-info text-white' :
+                                                     perfil['estado'] == 'APROBADA' ? 'bg-success text-white' : 'bg-secondary'}"
+                                      th:text="${perfil['estado']}">REGISTRADA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0"><i class="fa-solid fa-gavel me-2"></i>Acciones de Evaluación</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-3 justify-content-center">
+                            <!-- Aprobar -->
+                            <form method="post" th:action="@{/rector/postulantes/aprobar/{id}(id=${perfil['id_postulacion']})}"
+                                  onsubmit="return confirm('¿Está seguro de APROBAR a este postulante?')">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fa-solid fa-check me-2"></i>Aprobar Postulante
+                                </button>
+                            </form>
+
+                            <!-- Rechazar -->
+                            <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#rechazarModal">
+                                <i class="fa-solid fa-times me-2"></i>Rechazar Postulante
+                            </button>
+
+                            <!-- Marcar como En Revisión -->
+                            <form method="post" th:action="@{/rector/postulantes/revision/{id}(id=${perfil['id_postulacion']})}"
+                                  onsubmit="return confirm('¿Marcar como En Revisión?')">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fa-solid fa-clock me-2"></i>En Revisión
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para rechazar con observaciones -->
+        <div class="modal fade" id="rechazarModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" th:action="@{/rector/postulantes/rechazar/{id}(id=${perfil['id_postulacion']})}">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">Rechazar Postulante</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="observaciones" class="form-label">Motivo del rechazo:</label>
+                                <textarea class="form-control" id="observaciones" name="observaciones" rows="4"
+                                          placeholder="Indique las razones por las que rechaza a este postulante..." required></textarea>
+                            </div>
+                            <div class="alert alert-warning">
+                                <i class="fa-solid fa-exclamation-triangle me-2"></i>
+                                Esta acción no se puede deshacer. El postulante será notificado del rechazo.
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fa-solid fa-times me-1"></i>Rechazar Definitivamente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

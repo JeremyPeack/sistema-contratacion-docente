@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Evaluación de Postulantes</title>
+    <script>
+        function abrirFormulario(idPostulante, nombre){
+            document.getElementById('postulanteId').value = idPostulante;
+            document.getElementById('postulanteNombre').textContent = nombre;
+            document.getElementById('form-evaluacion').scrollIntoView({behavior:'smooth'});
+        }
+    </script>
+</head>
+
+<body th:replace="~{layout/base :: base('rec-dashboard','Evaluación de Postulantes')}">
+
+<section class="container">
+    <h4 th:text="${titulo}">Evaluación de Postulantes</h4>
+
+    <!-- Info tribunal -->
+    <div class="mb-3">
+        <strong>Tribunal:</strong>
+        <span th:text="${tribunal != null ? tribunal.nombre : '—'}">Nombre Tribunal</span>
+        &nbsp;|&nbsp;
+        <strong>Convocatoria:</strong>
+        <span th:text="${tribunal != null && tribunal.convocatoria != null ? tribunal.convocatoria.nombre : '—'}">Convocatoria</span>
+    </div>
+
+    <!-- Tabla postulantes (controller debe enviar 'postulantes') -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Postulante</th>
+                    <th>Cédula</th>
+                    <th>Hoja</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p,iterStat : ${postulantes}">
+                    <td th:text="${iterStat.index + 1}">1</td>
+                    <td th:text="${p.nombres + ' ' + p.apellidos}">Nombre Postulante</td>
+                    <td th:text="${p.cedula}">171XXXXXXX</td>
+                    <td th:text="${p.hojaId}">123</td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-primary"
+                                th:onclick="'abrirFormulario(' + ${p.idPostulante} + ', \\''
+                                + ${p.nombres + ' ' + p.apellidos} + '\\')'">
+                            Evaluar
+                        </button>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(postulantes)}">
+                    <td colspan="5">No hay postulantes para evaluar en esta convocatoria.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Formulario de evaluación (envía a POST /tribunal/guardar-evaluacion) -->
+    <div id="form-evaluacion" class="card">
+        <div class="card-body">
+            <h5>Formulario de evaluación</h5>
+            <p>Evaluando: <strong id="postulanteNombre">—</strong></p>
+
+            <form th:action="@{/tribunal/guardar-evaluacion}" method="post">
+                <input type="hidden" name="idTribunal" th:value="${idTribunal}" />
+                <input id="postulanteId" type="hidden" name="idPostulante" value="" />
+
+                <div class="mb-3">
+                    <label>Puntaje entrevista (0 - 25)</label>
+                    <input type="number" name="puntajeEntrevista" class="form-control" min="0" max="25" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>Puntaje clase demostrativa (0 - 25)</label>
+                    <input type="number" name="puntajeClase" class="form-control" min="0" max="25" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>Puntaje méritos (0 - 50)</label>
+                    <input type="number" name="puntajeMeritos" class="form-control" min="0" max="50" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>Observaciones</label>
+                    <textarea name="observaciones" rows="4" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Documento / Evidencia (opcional)</label>
+                    <input type="file" name="evidencia" class="form-control" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">Guardar evaluación</button>
+                    <a th:href="@{/tribunal/evaluaciones}" class="btn btn-secondary">Volver</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</section>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title>Convocatorias para aprobación</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --verde:#228B22; --verde-osc:#1a7f24; }
+        body { background:#f6f7f9 }
+        .sidebar {
+            height:100vh;width:280px;position:fixed;top:0;left:0;background:var(--verde);color:#fff;
+            padding-top:18px;overflow-y:auto
+        }
+        .sidebar .brand { font-weight:800;font-size:1.25rem;padding:0 20px 6px }
+        .sidebar .badge-role {
+            background-color:rgba(255,255,255,.15);
+            border:1px solid rgba(255,255,255,.25)
+        }
+        .sidebar .menu-heading {
+            font-size:.75rem;letter-spacing:.04em;
+            text-transform:uppercase;opacity:.9;padding:.5rem 1.25rem;margin-top:.35rem
+        }
+        .sidebar .nav-link {
+            color:rgba(255,255,255,.92);padding:.55rem 1rem;
+            border-radius:.5rem;margin:.125rem .75rem
+        }
+        .sidebar .nav-link:hover {
+            color:#fff;background-color:var(--verde-osc)
+        }
+        .sidebar .nav-link.active {
+            background-color:var(--verde-osc);color:#fff;border-left:4px solid #fff
+        }
+        .content { margin-left:280px;padding:24px;min-height:100vh }
+    </style>
+</head>
+
+<body>
+<!-- Menú lateral del Rector Administrativo -->
+<aside class="sidebar">
+    <div class="brand d-flex justify-content-between align-items-center">
+        <span>SCD-UTEQ</span>
+        <span class="badge badge-role ms-auto">👨‍⚖️ RECTOR</span>
+    </div>
+
+    <div class="menu-heading">Rector Administrativo</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/rector">
+                <i class="fa-solid fa-building-columns me-2"></i> Inicio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/rector/convocatorias">
+                <i class="fa-solid fa-file-circle-check me-2"></i> Convocatorias
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/postulaciones">
+                <i class="fa-solid fa-users-viewfinder me-2"></i> Postulantes
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/rector/historial">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-heading">Sesión</div>
+    <ul class="nav flex-column mb-2">
+        <li class="nav-item">
+            <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar Sesión
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Contenido principal -->
+<main class="content">
+    <section>
+        <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <h5 class="mb-3">Convocatorias recibidas</h5>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-sm align-middle m-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Facultad</th>
+                        <th>Departamento</th>
+                        <th>Perfil requerido</th>
+                        <th>Vacantes</th>
+                        <th>Tipo</th>
+                        <th>F. solicitud</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="it, i : ${items}">
+                        <td th:text="${i.index+1}">1</td>
+                        <td th:text="${it.facultad}">Facultad</td>
+                        <td th:text="${it.departamento}">Dep</td>
+                        <td th:text="${it.perfilRequerido}">Perfil</td>
+                        <td th:text="${it.numeroVacantes}">0</td>
+                        <td th:text="${it.tipoDedicacion}">MT</td>
+                        <td th:text="${it.fechaSolicitud}">2025-09-13</td>
+                        <td class="text-center">
+                            <a class="btn btn-sm btn-outline-info"
+                               th:href="@{|/rector/convocatorias/${it.id}|}">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-success"
+                               th:href="@{|/rector/convocatorias/aprobar/${it.id}|}">
+                                <i class="fa fa-check"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger"
+                               th:href="@{|/rector/convocatorias/rechazar/${it.id}|}">
+                                <i class="fa fa-xmark"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-warning"
+                               th:href="@{|/rector/convocatorias/modificar/${it.id}|}">
+                                <i class="fa fa-pen"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${items==null or #lists.isEmpty(items)}">
+                        <td colspan="8" class="text-center text-muted py-4">No hay convocatorias pendientes</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

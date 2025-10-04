@@ -1,0 +1,21 @@
+<h5>Postulantes en: <span th:text="${convocatoria.titulo}"></span></h5>
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Postulante</th>
+        <th>Fecha de postulación</th>
+        <th>Estado</th>
+        <th>Acción</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${postulantes}">
+        <td th:text="${p.nombre}"></td>
+        <td th:text="${#dates.format(p.fecha_postulacion, 'dd/MM/yyyy')}"></td>
+        <td th:text="${p.estado}"></td>
+        <td>
+            <a th:href="@{'/rector/postulante/' + ${p.id_postulante} + '/perfil'}" class="btn btn-success btn-sm">Ver perfil</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
